@@ -1,0 +1,9 @@
+# Derleme çıktıları
+target/
+test/build-test/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
