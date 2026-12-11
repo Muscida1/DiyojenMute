@@ -1,0 +1,126 @@
+# =====================================================================
+#  DiyojenMute - Ceza kategorileri ve sebepleri
+# =====================================================================
+#  Bu dosyayı elle düzenleyip "/cezasistemi yenile" yazabilir ya da oyun
+#  içinden "/cezasistemi kategori ..." ve "/cezasistemi sebep ..." komutlarını
+#  kullanabilirsiniz. İkisi de aynı dosyayı değiştirir.
+#
+#  SÜRE YAZIMI  : 30sn, 10dk, 2sa, 3g, 1hf   (birleşik: 1sa30dk)   |   sinirsiz
+#
+#  TEKRAR YAZIMI: "x2"   -> önceki her ihlal için süre 2 katına çıkar (2sa, 4sa, 8sa ...)
+#                 "+1sa" -> önceki her ihlal için 1 saat eklenir     (2sa, 3sa, 4sa ...)
+#                 "yok"  -> süre artmaz
+#
+#  ---------------- KATEGORİ AYARLARI ----------------
+#   isim                : Mesajlarda görünen ad.
+#   unutma-suresi       : (isteğe bağlı) config.yml'deki genel unutma süresini
+#                         yalnızca bu kategori için değiştirir.
+#   farkli-sebep-etkisi : Aynı kategoride BAŞKA bir sebepten alınmış ceza,
+#                         tekrar hesabında kaç ihlal sayılsın?
+#                         1 = aynı sebep gibi sayılır, 0.5 = yarım, 0 = hiç sayılmaz.
+#                         Örnek (Saygı, 1): Küfürden ceza almış biri hakaret ederse
+#                         hakaretin süresine tekrar artışı eklenir.
+#
+#  ---------------- SEBEP AYARLARI ----------------
+#   isim        : Mesajlarda görünen ad.
+#   sure        : İlk ceza süresi.
+#   tekrar      : Tekrar artışı (yukarıya bakın).
+#   maksimum    : (isteğe bağlı) Süre ne kadar artarsa artsın bu değeri geçmez.
+#   once-uyari  : (isteğe bağlı) true ise ilk seferde susturmaz, yalnızca uyarır.
+#                 Uyarıdan sonra devam ederse "sure" kadar susturur.
+#   yetki       : (isteğe bağlı) Bu sebebi kullanmak için gereken ek izin.
+#                 Örnek: diyojenmute.sebep.agir  (yalnızca o izni olan rütbeler kullanabilir)
+#   takma-adlar : (isteğe bağlı) Komutta sebep yerine yazılabilecek diğer adlar.
+#
+#  Komutta sebep yazılırken büyük/küçük harf, Türkçe karakter, tire ve boşluk
+#  önemsizdir: "Küfür", "kufur", "KUFUR" aynı sebebi bulur.
+# =====================================================================
+
+kategoriler:
+
+  sohbet:
+    isim: "Sohbet Düzeni"
+    farkli-sebep-etkisi: 0.5
+    sebepler:
+      spam:
+        isim: "Spam / Flood / Chat Kirletme"
+        sure: 10dk
+        tekrar: x3
+        maksimum: 1g
+        once-uyari: true
+        takma-adlar: [flood, chat-kirletme]
+      tartisma:
+        isim: "Tartışma"
+        sure: 2sa
+        tekrar: x2
+        maksimum: 2g
+        once-uyari: true
+
+  saygi:
+    isim: "Saygı"
+    farkli-sebep-etkisi: 1
+    sebepler:
+      hakaret:
+        isim: "Hakaret"
+        sure: 2sa
+        tekrar: x2
+        maksimum: 3g
+      kufur:
+        isim: "Küfür"
+        sure: 4sa
+        tekrar: x2
+        maksimum: 3g
+      sansurlu-kufur:
+        isim: "Sansürlü Küfür"
+        sure: 3sa
+        tekrar: x2
+        maksimum: 3g
+      cinsellik:
+        isim: "Cinsellik"
+        sure: 2sa
+        tekrar: x2
+        maksimum: 3g
+
+  hassas:
+    isim: "Hassas İhlaller"
+    farkli-sebep-etkisi: 1
+    sebepler:
+      ailevi-kufur:
+        isim: "Ailevi Küfür / Hakaret"
+        sure: 24sa
+        tekrar: x2
+        maksimum: 30g
+        takma-adlar: [ailevi-hakaret]
+      ailevi-deger:
+        isim: "Ailevi Değerleri Katmak"
+        sure: 12sa
+        tekrar: x2
+        maksimum: 30g
+      irkcilik:
+        isim: "Irkçılık"
+        sure: 24sa
+        tekrar: x2
+        maksimum: 30g
+      cinsel-kimlik:
+        isim: "Cinsel Kimliklere / Yönelimlere Hakaret"
+        sure: 24sa
+        tekrar: x2
+        maksimum: 30g
+      siyaset:
+        isim: "Siyaset"
+        sure: 1sa
+        tekrar: x2
+        maksimum: 7g
+
+  kutsal:
+    isim: "Dini ve Milli Değerler"
+    farkli-sebep-etkisi: 1
+    sebepler:
+      dini-degerler:
+        isim: "Dini Değerlere Küfür / Hakaret"
+        sure: sinirsiz
+        takma-adlar: [din]
+      milli-degerler:
+        isim: "Milli Değerlere Küfür / Hakaret / Aşağılama"
+        sure: sinirsiz
+        takma-adlar: [milli]

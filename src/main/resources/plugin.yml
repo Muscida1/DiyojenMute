@@ -1,0 +1,66 @@
+name: DiyojenMute
+version: 1.1.0
+main: com.diyojen.mute.DiyojenMute
+api-version: '1.21'
+folia-supported: true
+author: Diyojen
+description: Sebep ve kategori tabanlı, tekrar ettikçe artan susturma sistemi.
+
+commands:
+  sustur:
+    description: Oyuncuyu tanımlı bir sebepten susturur.
+    usage: /sustur <oyuncu> <sebep> [not]
+    aliases: [mute]
+  msustur:
+    description: Oyuncuyu istenen süre kadar susturur.
+    usage: /msustur <oyuncu> <süre> [sebep]
+    aliases: [mmute, tempmute]
+  susturkaldir:
+    description: Oyuncunun susturmasını kaldırır.
+    usage: /susturkaldir <oyuncu> [not]
+    aliases: [unmute]
+  cezagecmisi:
+    description: Oyuncunun ceza geçmişini gösterir.
+    usage: /cezagecmisi <oyuncu> [sayfa]
+    aliases: [mutegecmisi, mutehistory]
+  uyar:
+    description: Oyuncuyu tanımlı bir sebepten uyarır (sınır dolunca otomatik susturur).
+    usage: /uyar <oyuncu> <sebep> [not]
+    aliases: [warn]
+  uyarikaldir:
+    description: Oyuncunun sayılan uyarılarını kaldırır.
+    usage: /uyarikaldir <oyuncu> [sebep]
+    aliases: [unwarn]
+  cezasistemi:
+    description: Ceza sistemini yönetir (sebep/kategori/uyarı ekleme, yenileme).
+    usage: /cezasistemi
+    aliases: [cs]
+
+permissions:
+  diyojenmute.sustur:
+    description: /sustur kullanımı (rehber ve üstü)
+    default: op
+  diyojenmute.msustur:
+    description: /msustur kullanımı (asistan ve üstü)
+    default: op
+  diyojenmute.kaldir:
+    description: /susturkaldir kullanımı
+    default: op
+  diyojenmute.gecmis:
+    description: /cezagecmisi kullanımı
+    default: op
+  diyojenmute.uyar:
+    description: /uyar kullanımı (rehber ve üstü)
+    default: op
+  diyojenmute.uyarikaldir:
+    description: /uyarikaldir kullanımı
+    default: op
+  diyojenmute.bildirim:
+    description: Ceza bildirimlerini görür
+    default: op
+  diyojenmute.muaf:
+    description: Susturulamaz
+    default: false
+  diyojenmute.admin:
+    description: /cezasistemi (sebep/kategori/uyarı ekleme-düzenleme, yenileme, kayıt silme)
+    default: op

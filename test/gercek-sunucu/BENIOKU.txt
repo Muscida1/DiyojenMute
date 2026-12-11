@@ -1,0 +1,9 @@
+Gerçek sunucu denemesi (mineflayer botu)
+
+1. Paper 1.21.11 sunucusu açın: online-mode=false, server-ip=127.0.0.1, port 25565.
+   Sunucu konsolu bir FIFO'dan okunmalı (senaryolar komutları ona yazar):
+     mkfifo console.in
+     tail -f console.in | java -jar paper.jar --nogui
+2. Bu klasörde:  npm install mineflayer@4.39.0
+3. senaryo.js ve senaryo2.js içindeki CONSOLE yolunu kendi console.in dosyanıza göre düzeltin.
+4. node senaryo.js   (çıktı: bot.log)     node senaryo2.js   (çıktı: bot2.log)

@@ -1,0 +1,81 @@
+# =====================================================================
+#  DiyojenMute - Uyarı (/uyar) sebepleri
+# =====================================================================
+#  Bu dosyayı elle düzenleyip "/cezasistemi yenile" yazabilir ya da oyun
+#  içinden "/cezasistemi uyari ekle|ayarla|sil" komutlarını kullanabilirsiniz.
+#
+#  Uyarı nasıl işler?
+#   - Yetkili "/uyar <oyuncu> <sebep>" yazınca oyuncunun ekranında uyarı çıkar.
+#   - Aynı sebepten "mute-icin-uyari" sayısına ulaşınca bağlı "mute-sebebi"
+#     otomatik uygulanır (süre, sebepler.yml'deki tekrar kurallarıyla hesaplanır).
+#   - Susturmadan sonra o sebebin uyarı sayımı sıfırdan başlar.
+#   - Uyarılar config.yml > uyari-sistemi > unutma-suresi dolunca sayılmaz.
+#
+#  ---------------- SEBEP AYARLARI ----------------
+#   isim            : Mesajlarda ve ekranda görünen ad.
+#   mute-sebebi     : Sınır dolunca uygulanacak sebep (sebepler.yml'deki anahtar).
+#                     "yok" yazılırsa bu sebep hiç mute atmaz, yalnızca uyarır.
+#   mute-icin-uyari : Kaçıncı uyarıda mute atılacağı (bu uyarı dahil).
+#                     2 = ilk uyarı + ikincide mute. 0 = hiç mute atılmaz.
+#   mesaj           : Oyuncuya uyarıyla birlikte gösterilen açıklama (kural hatırlatması).
+#   yetki           : (isteğe bağlı) Bu uyarıyı kullanmak için gereken ek izin.
+#   takma-adlar     : (isteğe bağlı) Komutta yazılabilecek diğer adlar.
+# =====================================================================
+
+sebepler:
+
+  kufur:
+    isim: "Küfür"
+    mute-sebebi: kufur
+    mute-icin-uyari: 2
+    mesaj: "Sunucumuzda küfür etmek yasaktır."
+
+  sansurlu-kufur:
+    isim: "Sansürlü Küfür"
+    mute-sebebi: sansurlu-kufur
+    mute-icin-uyari: 2
+    mesaj: "Sansürlü (yıldızlı, harf değiştirilmiş) küfür de küfür sayılır."
+
+  hakaret:
+    isim: "Hakaret"
+    mute-sebebi: hakaret
+    mute-icin-uyari: 2
+    mesaj: "Diğer oyunculara saygılı davranmalısın."
+
+  cinsellik:
+    isim: "Cinsellik"
+    mute-sebebi: cinsellik
+    mute-icin-uyari: 2
+    mesaj: "Cinsel içerikli konuşmalar yasaktır."
+
+  ailevi-deger:
+    isim: "Ailevi Değerleri Katmak"
+    mute-sebebi: ailevi-deger
+    mute-icin-uyari: 2
+    mesaj: "Başkalarının ailesini konuşmaya katmak yasaktır."
+
+  spam:
+    isim: "Spam / Flood"
+    mute-sebebi: spam
+    mute-icin-uyari: 2
+    mesaj: "Aynı mesajı tekrar tekrar yazmak ve sohbeti kirletmek yasaktır."
+    takma-adlar: [flood]
+
+  buyuk-harf:
+    isim: "Büyük Harf Kullanımı"
+    mute-sebebi: spam
+    mute-icin-uyari: 3
+    mesaj: "Lütfen tamamı büyük harfle yazma."
+    takma-adlar: [caps]
+
+  tartisma:
+    isim: "Tartışma"
+    mute-sebebi: tartisma
+    mute-icin-uyari: 2
+    mesaj: "Tartışmaları özelden veya bir yetkiliyle çözün."
+
+  siyaset:
+    isim: "Siyaset"
+    mute-sebebi: siyaset
+    mute-icin-uyari: 2
+    mesaj: "Sunucuda siyasi konuşmalar yasaktır."

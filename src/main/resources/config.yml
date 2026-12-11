@@ -1,0 +1,222 @@
+# =====================================================================
+#  DiyojenMute - Genel ayarlar
+#  Ceza kategorileri ve sebepleri "sebepler.yml" dosyasındadır.
+#  Değişikliklerden sonra: /cezasistemi yenile
+# =====================================================================
+
+veritabani:
+  # sqlite : Tek sunucu için. Ek kurulum gerekmez, kayıtlar plugins/DiyojenMute/cezalar.db dosyasında tutulur.
+  # mysql  : Birden fazla sunucu aynı ceza geçmişini paylaşacaksa.
+  # (Veritabanı ayarları için sunucunun yeniden başlatılması gerekir, "yenile" etkilemez.)
+  tur: sqlite
+  sqlite-dosya: cezalar.db
+  mysql:
+    adres: localhost
+    port: 3306
+    veritabani: minecraft
+    kullanici: root
+    sifre: ""
+    ek-ayarlar: "useSSL=false&characterEncoding=utf8&autoReconnect=true"
+
+genel:
+  # Bir susturma BİTTİKTEN sonra, oyuncu bu süre boyunca aynı kategoriden yeni
+  # ceza almazsa o kategorideki en eski cezası unutulur. Temiz geçen her süre
+  # bir ceza daha siler (yavaş yavaş temizlenir). "sinirsiz" = hiç unutulmaz.
+  # Uyarılar da bu süre sonunda geçersiz olur.
+  unutma-suresi: 7g
+
+  # Zaten susturulmuş bir oyuncuya yeni /sustur veya /msustur atılırsa:
+  #   uzat    -> yeni ceza mevcut susturmanın bitişine eklenir
+  #   engelle -> komut reddedilir
+  aktif-susturmada: uzat
+
+  # /susturkaldir ile erken kaldırılan cezalar tekrar hesabında sayılsın mı?
+  # (Hatalı atılan bir cezayı tamamen silmek için: /cezasistemi kayitsil <id>)
+  kaldirilan-ceza-sayilsin: true
+
+  # Susturulmuş oyuncu sunucuya girince kalan süresini görsün mü?
+  giriste-bildir: true
+
+  # Susturmalar tüm oyunculara duyurulsun mu? (Yetkili bildirimleri bundan bağımsızdır.)
+  herkese-duyur: false
+
+  # Susturulmuş oyuncunun kullanamayacağı komutlar (başında / olmadan, küçük harf).
+  engellenen-komutlar: [msg, tell, w, whisper, r, reply, m, pm, me, mail, t, dm, message, emsg, etell, ew, er, ereply]
+
+  # /cezagecmisi komutunda sayfa başına kayıt sayısı
+  gecmis-sayfa-boyutu: 8
+  tarih-formati: "dd.MM.yyyy HH:mm"
+
+# ---------------------------------------------------------------------
+#  /msustur süre sınırları (rütbeye göre)
+#  Yetkilinin sahip olduğu "diyojenmute.msustur.limit.<isim>" izinlerinden
+#  EN YÜKSEK olanı geçerlidir. Hiçbirine sahip değilse "varsayilan" kullanılır.
+#  Yeni satır ekleyerek yeni rütbe tanımlayabilirsiniz. Konsolun sınırı yoktur.
+# ---------------------------------------------------------------------
+msustur-limitleri:
+  varsayilan: 1g
+  asistan: 1g
+  moderator: 7g
+  admin: sinirsiz
+
+# ---------------------------------------------------------------------
+#  Uyarı sistemi (/uyar). Uyarı sebepleri "uyarilar.yml" dosyasındadır.
+# ---------------------------------------------------------------------
+uyari-sistemi:
+  # Bir oyuncu uyarıldıktan sonra bu süre boyunca (hiçbir yetkili) ona tekrar /uyar atamaz.
+  bekleme-suresi: 30sn
+
+  # Uyarılar bu süre sonunda sayılmaz (ör. 7 gün önceki küfür uyarısı yeni küfürde mute'a dönmez).
+  # "sinirsiz" = hiç unutulmaz.
+  unutma-suresi: 7g
+
+  # Uyarılan oyuncunun ekranında çıkan yazı ve ses.
+  # Yer tutucular: {sebep} {yetkili} {mesaj} {sayi} {esik}
+  # "alt-baslik-mesajsiz": sebebin açıklama mesajı yoksa kullanılan alt başlık.
+  # Süreler saniye cinsindendir. Ses: Minecraft ses adı veya "yok".
+  ekran:
+    baslik: "&c&l⚠ UYARI ⚠"
+    alt-baslik: "&e{sebep} &7- &f{mesaj}"
+    alt-baslik-mesajsiz: "&e{sebep}"
+    giris: 0.5
+    kalma: 5
+    cikis: 1
+    ses: "minecraft:entity.villager.no"
+    ses-seviyesi: 1.0
+    ses-perdesi: 1.0
+
+  # Uyarı sınırı dolup otomatik susturulduğunda çıkan ekran. Yer tutucular: {sebep} {sure} {yetkili}
+  mute-ekrani:
+    baslik: "&4&lSUSTURULDUN"
+    alt-baslik: "&f{sebep} &7- &c{sure}"
+    giris: 0.5
+    kalma: 5
+    cikis: 1
+    ses: "minecraft:block.anvil.land"
+    ses-seviyesi: 1.0
+    ses-perdesi: 1.0
+
+  # Yeni oyuncu koruması: oynama süresi bu sınırın altındaki oyunculara /sustur atılınca
+  # ilk seferde susturmak yerine uyarı verilir (sebebin "once-uyari" ayarı açıkmış gibi).
+  # Aynı sebepten tekrar ederse normal şekilde susturulur.
+  yeni-oyuncu-korumasi:
+    acik: true
+    oynama-suresi: 3sa
+    # Ağır sebeplerde koruma uygulanmaz (sebepler.yml'deki anahtarlar):
+    haric-sebepler: [dini-degerler, milli-degerler, irkcilik, cinsel-kimlik, ailevi-kufur]
+
+zaman-birimleri:
+  gun: "gün"
+  saat: "saat"
+  dakika: "dakika"
+  saniye: "saniye"
+  sinirsiz: "Sınırsız"
+
+# ---------------------------------------------------------------------
+#  Mesajlar - renk kodları: &a, &c ...  | HEX: &#ff5555 | yeni satır: \n
+# ---------------------------------------------------------------------
+mesajlar:
+  onek: "&8[&cCeza&8] &r"
+
+  yetki-yok: "{onek}&cBunu yapmak için yetkin yok."
+  oyuncu-bulunamadi: "{onek}&c'{girdi}' adında bir oyuncu bulunamadı."
+  sebep-bulunamadi: "{onek}&c'{girdi}' diye bir sebep yok. Sebepleri görmek için: &f/sustur"
+  sebep-yetki-yok: "{onek}&c'{sebep}' sebebini kullanmak için yetkin yok."
+  gecersiz-sure: "{onek}&c'{girdi}' geçerli bir süre değil. Örnek: 10dk, 2sa, 1g, 1sa30dk, sinirsiz"
+  limit-asildi: "{onek}&cRütben en fazla &f{limit} &csusturma atabilir."
+  muaf: "{onek}&c{oyuncu} susturulamaz."
+  zaten-susturulmus: "{onek}&c{oyuncu} zaten susturulmuş. Kalan: &f{kalan}"
+  susturulmamis: "{onek}&c{oyuncu} şu an susturulmuş değil."
+  veritabani-hatasi: "{onek}&cVeritabanı hatası oluştu, konsolu kontrol edin."
+
+  kullanim-sustur: "{onek}&7Kullanım: &f/sustur <oyuncu> <sebep> [not]"
+  kullanim-msustur: "{onek}&7Kullanım: &f/msustur <oyuncu> <süre> [sebep]  &8(örn: 30dk, 2sa, 1g, sinirsiz)"
+  kullanim-kaldir: "{onek}&7Kullanım: &f/susturkaldir <oyuncu> [not]"
+  kullanim-gecmis: "{onek}&7Kullanım: &f/cezagecmisi <oyuncu> [sayfa]"
+  kullanim-uyar: "{onek}&7Kullanım: &f/uyar <oyuncu> <sebep> [not]"
+  kullanim-uyarikaldir: "{onek}&7Kullanım: &f/uyarikaldir <oyuncu> [sebep]"
+
+  sebep-listesi-baslik: "&6&l{kategori}"
+  sebep-listesi-satir: " &e{anahtar} &8» &f{sebep} &7({sure}{uyari}, tekrar: {tekrar})"
+  sebep-listesi-uyari: ", önce uyarı"
+
+  uyari-listesi-baslik: "&6&lUyarı sebepleri"
+  uyari-listesi-satir: " &e{anahtar} &8» &f{sebep} &7({esik}. uyarıda mute: {mute})"
+  uyari-listesi-satir-mutesiz: " &e{anahtar} &8» &f{sebep} &7(yalnızca uyarı)"
+  uyari-sebep-bulunamadi: "{onek}&c'{girdi}' diye bir uyarı sebebi yok. Sebepleri görmek için: &f/uyar"
+
+  # Yetkiliye giden sonuçlar
+  sustur-yetkili: "{onek}&f{oyuncu} &7susturuldu: &c{sure} &8(&7{sebep}&8)\n&8» &7Temel süre: &f{temel} &8| &7Hafızadaki ihlal: &f{ayni} &7aynı, &f{farkli} &7farklı sebep"
+  sustur-sona-eklendi: "{onek}&7Oyuncu zaten susturulmuştu, yeni ceza mevcut cezanın sonuna eklendi. Toplam kalan: &f{kalan}"
+  msustur-yetkili: "{onek}&f{oyuncu} &7susturuldu: &c{sure} &8(&7{sebep}&8)"
+  uyari-yetkili: "{onek}&f{oyuncu} &7oyuncusuna &e{sebep} &7uyarısı verildi. Devam ederse &c{sure} &7susturulacak."
+  kaldir-yetkili: "{onek}&f{oyuncu} &7oyuncusunun susturması kaldırıldı."
+  yeni-oyuncu-uyari: "&8» &7Yeni oyuncu koruması: oyuncu {sure} oynamadığı için bu sefer yalnızca uyarıldı."
+  uyar-yetkili: "{onek}&f{oyuncu} &7uyarıldı: &e{sebep} &8({sayi}/{esik})"
+  uyar-cevrimdisi: "&8» &7Oyuncu çevrimdışı, uyarıyı sunucuya girince görecek."
+  uyar-otomatik-mute-yetkili: "{onek}&f{oyuncu} &7aynı sebepten &c{esik}. &7kez uyarıldı (&e{uyari}&7) ve otomatik susturuldu: &c{sure} &8({sebep})"
+  uyari-bekleme: "{onek}&c{oyuncu} {gecen} saniye önce &f{yetkili} &ctarafından uyarıldı. &7{kalan} saniye sonra tekrar uyarabilirsin."
+  uyari-kaldir-yetkili: "{onek}&f{oyuncu} &7oyuncusunun &f{sayi} &7uyarısı kaldırıldı."
+  uyari-yok: "{onek}&7{oyuncu} oyuncusunun sayılan bir uyarısı yok."
+  otomatik-mute-notu: "Otomatik: {esik}. uyarı ({sebep})"
+
+  # Oyuncuya giden mesajlar
+  susturuldun: "{onek}&cSusturuldun! &7Sebep: &f{sebep} &8| &7Süre: &f{sure} &8| &7Yetkili: &f{yetkili}"
+  uyarildin: "{onek}&e⚠ &f{sebep} &7nedeniyle uyarıldın. Devam edersen susturulacaksın."
+  uyari-aciklama: "&8» &f{mesaj}"
+  uyarildin-detay: "{onek}&e⚠ &f{yetkili} &7seni uyardı: &e{sebep} &8({sayi}/{esik})\n&8» &f{mesaj}\n&8» {sonraki}"
+  uyari-sonraki-mute: "&cBu sebepten bir kez daha uyarılırsan &f{sure} &csusturulacaksın."
+  uyari-kalan: "&7Bu sebepten &f{kalan} &7uyarı daha alırsan susturulacaksın."
+  uyari-sinir-doldu: "{onek}&cAynı sebepten ({sebep}) {esik}. kez uyarıldın ve otomatik olarak susturuldun."
+  uyari-giriste-baslik: "{onek}&eSen yokken &f{sayi} &euyarı aldın:"
+  uyari-giriste-satir: " &8» &e{sebep} &7({yetkili}, {tarih}) &f{mesaj}"
+  susturman-kaldirildi: "{onek}&aSusturman kaldırıldı."
+  susturulmussun: "{onek}&cSusturulmuşsun! &7Kalan: &f{kalan} &8| &7Sebep: &f{sebep}"
+  komut-engellendi: "{onek}&cSusturulmuşken bu komutu kullanamazsın. &7Kalan: &f{kalan}"
+
+  # Yetkili bildirimleri (diyojenmute.bildirim izni olanlar + konsol)
+  bildirim-sustur: "&8[&cMute&8] &f{yetkili} &7» &f{oyuncu} &8| &c{sure} &8| &7{sebep}"
+  bildirim-uyari: "&8[&eUyarı&8] &f{yetkili} &7» &f{oyuncu} &8| &7{sebep}"
+  bildirim-kaldir: "&8[&aUnmute&8] &f{yetkili} &7» &f{oyuncu}"
+  bildirim-uyar: "&8[&eUyarı&8] &f{yetkili} &7» &f{oyuncu} &8| &7{sebep} &8({sayi}/{esik})"
+  bildirim-uyari-kaldir: "&8[&aUyarı Kaldırıldı&8] &f{yetkili} &7» &f{oyuncu} &8({sayi})"
+  # herkese-duyur: true ise tüm oyunculara
+  duyuru-sustur: "{onek}&f{oyuncu} &7susturuldu. &8(&7{sebep}&8)"
+
+  # /cezagecmisi
+  gecmis-baslik: "&6&l{oyuncu} &7ceza geçmişi &8({toplam} kayıt, sayfa {sayfa}/{sayfalar})"
+  gecmis-satir: " &8#{id} &7{tarih} &f{tur} &e{sebep} &7{sure} &8» &7{yetkili} {durum}"
+  gecmis-bos: "{onek}&7{oyuncu} için kayıt yok."
+  gecmis-hafiza: " &7Hafıza &8» &f{kategori}: &e{sayi} &7ihlal"
+  gecmis-uyari-hafiza: " &7Uyarı &8» &f{sebep}: &e{sayi}/{esik}"
+  tur-sebepli: "Mute"
+  tur-manuel: "M-Mute"
+  tur-uyari: "Uyarı"
+  durum-aktif: "&c[AKTİF]"
+  durum-kaldirildi: "&8[kaldıran: {kaldiran}]"
+  durum-bitti: ""
+
+  # /cezasistemi (admin)
+  admin-yardim: "&6&lCeza Sistemi &7- Admin komutları\n&e/cezasistemi yenile\n&e/cezasistemi kategori ekle <anahtar> <isim...>\n&e/cezasistemi kategori ayarla <anahtar> <isim|unutma-suresi|farkli-sebep-etkisi> <değer>\n&e/cezasistemi kategori sil <anahtar>\n&e/cezasistemi sebep ekle <kategori> <anahtar> <süre> <isim...>\n&e/cezasistemi sebep ayarla <anahtar> <isim|sure|tekrar|maksimum|once-uyari|yetki|takma-adlar|kategori> <değer>\n&e/cezasistemi sebep sil <anahtar>\n&e/cezasistemi uyari ekle <anahtar> <mute-sebebi|yok> <isim...>\n&e/cezasistemi uyari ayarla <anahtar> <isim|mute-sebebi|mute-icin-uyari|mesaj|takma-adlar|yetki> <değer>\n&e/cezasistemi uyari sil <anahtar>\n&e/cezasistemi kayitsil <id>"
+  yenilendi: "{onek}&aAyarlar yenilendi. &7({kategori} kategori, {sebep} sebep, {uyari} uyarı sebebi)"
+  yenileme-hatasi: "{onek}&cAyarlar yüklenirken sorun çıktı, konsolu kontrol edin."
+  kategori-eklendi: "{onek}&a'{anahtar}' kategorisi eklendi."
+  kategori-var: "{onek}&c'{anahtar}' kategorisi zaten var."
+  kategori-yok: "{onek}&c'{anahtar}' diye bir kategori yok."
+  kategori-dolu: "{onek}&cKategoride hâlâ sebep var. Önce sebepleri silin veya taşıyın."
+  kategori-silindi: "{onek}&a'{anahtar}' kategorisi silindi."
+  sebep-eklendi: "{onek}&a'{anahtar}' sebebi '{kategori}' kategorisine eklendi: {sure}"
+  sebep-var: "{onek}&c'{anahtar}' adı zaten bir sebep veya takma ad olarak kullanılıyor."
+  sebep-silindi: "{onek}&a'{anahtar}' sebebi silindi. (Eski kayıtlar geçmişte kalır.)"
+  ayar-guncellendi: "{onek}&a{hedef} &7» &f{alan} &7= &f{deger}"
+  gecersiz-alan: "{onek}&cGeçersiz alan: {alan}. Geçerli: {gecerli}"
+  gecersiz-deger: "{onek}&c'{deger}' bu alan için geçerli değil."
+  gecersiz-anahtar: "{onek}&cAnahtar yalnızca harf, rakam ve tire içerebilir."
+  uyari-eklendi: "{onek}&a'{anahtar}' uyarı sebebi eklendi. &7({durum})"
+  uyari-durum-mute: "{esik}. uyarıda mute: {mute}"
+  uyari-durum-mutesiz: "yalnızca uyarı"
+  uyari-var: "{onek}&c'{anahtar}' adı zaten bir uyarı sebebi veya takma ad olarak kullanılıyor."
+  uyari-silindi: "{onek}&a'{anahtar}' uyarı sebebi silindi. (Eski uyarılar geçmişte kalır.)"
+  mute-sebebi-yok: "{onek}&c'{girdi}' diye bir mute sebebi yok. (\"yok\" yazarak mute'suz uyarı yapabilirsiniz.)"
+  kayit-silindi: "{onek}&a#{id} numaralı kayıt silindi ({oyuncu})."
+  kayit-yok: "{onek}&c#{id} numaralı kayıt bulunamadı."
