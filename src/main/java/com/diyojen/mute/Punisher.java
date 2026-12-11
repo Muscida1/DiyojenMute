@@ -57,16 +57,15 @@ final class Punisher {
 
     // ===================== /sustur (DB iş parçacığında) =====================
 
-    void reasonMute(CommandSender sender, Target target, Reason reason, String note, Settings s) throws SQLException {
+    /** @return bir şey uygulandıysa (mute veya uyarı) true; reddedildiyse false */
+    boolean reasonMute(CommandSender sender, Target target, Reason reason, String note, Settings s) throws SQLException {
         long now = System.currentTimeMillis();
         List<Punishment> history = service().history(target.uuid());
+        if (rejectIfMuted(sender, target, history, now, s)) return false;
         boolean newPlayer = !reason.warnFirst() && isProtectedNewPlayer(target, reason, s);
         Decision d = PenaltyCalculator.decide(history, reason, s, now, reason.warnFirst() || newPlayer);
 
-        if (!d.warnOnly()) {
-            applyMute(sender, target, reason, d, note, history, now, s, null);
-            return;
-        }
+        if (!d.warnOnly()) return applyMute(sender, target, reason, d, note, history, now, s, null);
         // Önce uyarı adımı ("once-uyari" sebepleri veya yeni oyuncu koruması)
         service().save(new Punishment(0, target.uuid(), target.name(), Type.UYARI, reason.key(), reason.categoryKey(),
                 reason.name(), sender.getName(), note, now, now, null, 0, target.online() != null));
@@ -81,6 +80,7 @@ final class Punisher {
             if (!message.isBlank()) Settings.send(target.online(), s.msg("uyari-aciklama", "mesaj", message));
             showScreen(target.online(), s.warnScreen, 0, "sebep", reason.name(), "yetkili", sender.getName(), "mesaj", message, "sayi", 1, "esik", "-");
         }
+        return true;
     }
 
     /** Yeni oyuncu koruması: oynama süresi sınırın altındaysa ilk ceza uyarıya döner. */
@@ -96,9 +96,11 @@ final class Punisher {
 
     // ===================== /uyar (DB iş parçacığında) =====================
 
-    void warn(CommandSender sender, Target target, WarnReason w, String note, Settings s) throws SQLException {
+    /** @return uyarı kaydedildiyse true; oyuncu zaten susturulmuşsa false */
+    boolean warn(CommandSender sender, Target target, WarnReason w, String note, Settings s) throws SQLException {
         long now = System.currentTimeMillis();
         List<Punishment> history = service().history(target.uuid());
+        if (rejectIfMuted(sender, target, history, now, s)) return false;
         int count = PenaltyCalculator.activeWarnings(history, w, s, now).size() + 1;
         boolean online = target.online() != null;
         String threshold = w.mutes() ? String.valueOf(w.threshold()) : "-";
@@ -114,7 +116,7 @@ final class Punisher {
             String autoNote = Text.stripColor(s.msg("otomatik-mute-notu", "esik", w.threshold(), "sebep", w.name()));
             if (online) Settings.send(target.online(), s.msg("uyari-sinir-doldu", "esik", w.threshold(), "sebep", w.name()));
             applyMute(sender, target, mute, d, autoNote, history, now, s, w);
-            return;
+            return true; // uyarı kaydedildi (mute "engelle" modunda reddedilmiş olsa bile)
         }
 
         String next = "";
@@ -127,19 +129,21 @@ final class Punisher {
         Settings.send(sender, s.msg("uyar-yetkili", "oyuncu", target.name(), "sebep", w.name(), "sayi", count, "esik", threshold));
         if (!online) {
             Settings.send(sender, s.msg("uyar-cevrimdisi"));
-            return;
+            return true;
         }
         Settings.send(target.online(), s.msg("uyarildin-detay", "yetkili", sender.getName(), "sebep", w.name(), "mesaj", w.message(),
                 "sayi", count, "esik", threshold, "sonraki", next));
         showScreen(target.online(), s.warnScreen, 0, "sebep", w.name(), "yetkili", sender.getName(), "mesaj", w.message(), "sayi", count, "esik", threshold);
+        return true;
     }
 
     // ===================== /msustur (DB iş parçacığında) =====================
 
-    void manualMute(CommandSender sender, Target target, long duration, String reasonText, Settings s) throws SQLException {
+    /** @return susturma uygulandıysa true */
+    boolean manualMute(CommandSender sender, Target target, long duration, String reasonText, Settings s) throws SQLException {
         long now = System.currentTimeMillis();
         Long start = startTime(sender, target, service().history(target.uuid()), now, s);
-        if (start == null) return;
+        if (start == null) return false;
         long end = duration == Text.PERMANENT ? Text.PERMANENT : start + duration;
         service().save(new Punishment(0, target.uuid(), target.name(), Type.MANUEL, "manuel", "",
                 reasonText, sender.getName(), "", start, end, null, 0, true));
@@ -148,6 +152,7 @@ final class Punisher {
         Settings.send(sender, s.msg("msustur-yetkili", "oyuncu", target.name(), "sure", formatted, "sebep", reasonText));
         if (start > now) Settings.send(sender, s.msg("sustur-sona-eklendi", "kalan", end == Text.PERMANENT ? formatted : Text.formatDuration(end - now)));
         announceMute(s, sender, target, formatted, reasonText);
+        return true;
     }
 
     // ===================== Susturma uygulama (ortak) =====================
@@ -181,12 +186,26 @@ final class Punisher {
         return true;
     }
 
+    /**
+     * "engelle" modunda (varsayılan) susturulmuş oyuncuya yeni ceza/uyarı verilmez: bir suça iki ceza olmasın.
+     * Bu kontrol veritabanı iş parçacığında yapıldığı için aynı anda gelen iki komuttan ikincisi ilkinin kaydını görür.
+     */
+    private boolean rejectIfMuted(CommandSender sender, Target target, List<Punishment> history, long now, Settings s) {
+        if (s.activeMuteMode != Settings.ActiveMuteMode.ENGELLE) return false;
+        Optional<Punishment> active = MuteService.activeMute(history, now);
+        if (active.isEmpty()) return false;
+        Settings.send(sender, s.msg("zaten-susturulmus", "oyuncu", target.name(), "kalan", ChatGuard.remaining(active.get(), now),
+                "yetkili", active.get().staff(), "sebep", active.get().reasonName()));
+        return true;
+    }
+
     /** Yeni susturmanın başlangıcı: aktif susturma yoksa şimdi, varsa "uzat" modunda onun bitişi. Engellenirse null. */
     Long startTime(CommandSender sender, Target target, List<Punishment> history, long now, Settings s) {
         Optional<Punishment> active = MuteService.activeMute(history, now);
         if (active.isEmpty()) return now;
         if (s.activeMuteMode == Settings.ActiveMuteMode.ENGELLE || active.get().permanent()) {
-            Settings.send(sender, s.msg("zaten-susturulmus", "oyuncu", target.name(), "kalan", ChatGuard.remaining(active.get(), now)));
+            Settings.send(sender, s.msg("zaten-susturulmus", "oyuncu", target.name(), "kalan", ChatGuard.remaining(active.get(), now),
+                    "yetkili", active.get().staff(), "sebep", active.get().reasonName()));
             return null;
         }
         return active.get().end();

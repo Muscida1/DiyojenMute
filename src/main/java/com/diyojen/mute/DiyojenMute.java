@@ -16,7 +16,8 @@ import java.io.File;
  *   DiyojenMute       → açılış/kapanış, komut ve olay kaydı (bu dosya)
  *   BaseCommand       → komutların ortak tabanı: izin kontrolü, tab tamamlama, arka planda çalıştırma
  *   MuteCommands      → /sustur /msustur /susturkaldir /cezagecmisi
- *   WarnCommands      → /uyar /uyarikaldir (+ aynı oyuncuya 30 sn uyarı beklemesi)
+ *   WarnCommands      → /uyar /uyarikaldir
+ *   ActionLock        → işlem kilidi: bir oyuncuya 30 sn içinde ikinci uyarı/mute uygulanamaz
  *   AdminCommand      → /cezasistemi: oyun içinden kategori, sebep ve uyarı yönetimi
  *   ChatGuard         → sohbet/komut engelleme, girişte bekleyen uyarılar, önbellek yükleme
  *   Punisher          → ceza ve uyarı akışları, otomatik mute, ekran (başlık + ses), bildirimler
@@ -31,6 +32,7 @@ public final class DiyojenMute extends JavaPlugin {
     private volatile Settings settings;
     private MuteService service;
     private final Punisher punisher = new Punisher(this);
+    private final ActionLock actionLock = new ActionLock();
 
     @Override
     public void onEnable() {
@@ -99,6 +101,10 @@ public final class DiyojenMute extends JavaPlugin {
 
     File warnsFile() {
         return new File(getDataFolder(), "uyarilar.yml");
+    }
+
+    ActionLock actionLock() {
+        return actionLock;
     }
 
     Punisher punisher() {

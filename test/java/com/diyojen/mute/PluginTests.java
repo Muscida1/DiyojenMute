@@ -37,6 +37,21 @@ final class PluginTests {
         fresh(null, null);
     }
 
+    /** İşlem kilidi kapalı: aynı oyuncuya art arda işlem senaryoları için. */
+    static final java.util.function.Consumer<Map<String, Object>> NO_LOCK = c -> put(c, "genel.islem-bekleme-suresi", "yok");
+    /** 1.1.0 davranışı (isteğe bağlı): cezalar üst üste biner, kilit kapalı. */
+    static final java.util.function.Consumer<Map<String, Object>> STACKING = c -> {
+        put(c, "genel.aktif-susturmada", "uzat");
+        put(c, "genel.islem-bekleme-suresi", "yok");
+    };
+
+    /** Daha önce alınmış ve bitmiş bir ceza (1 gün önce) — süre artışı senaryoları için. */
+    static void pastMute(TestPlayer p, String reason, String category, long length) throws Exception {
+        long now = System.currentTimeMillis();
+        insert(p.getUniqueId(), p.getName(), Type.SEBEPLI, reason, category, now - DAY, now - DAY + length);
+        plugin.service().loadOnline(p.getUniqueId());
+    }
+
     static boolean chat(TestPlayer p) {
         AsyncChatEvent e = new AsyncChatEvent(p);
         guard().onChat(e);
@@ -154,8 +169,8 @@ final class PluginTests {
             cmd(rehber, "sustur", "Ali", "hakaret", "genel", "sohbette", "hakaret");
             eq(history(ali.getUniqueId()).get(0).note(), "genel sohbette hakaret");
         });
-        test("Susturulmuşken 2. hakaret: sona eklenir, 4 saat, toplam 6 saat", () -> {
-            fresh();
+        test("aktif-susturmada: uzat (isteğe bağlı) → 2. hakaret sona eklenir, 4 saat, toplam 6 saat", () -> {
+            fresh(STACKING, null);
             cmd(rehber, "sustur", "Ali", "hakaret");
             rehber.take();
             cmd(rehber, "sustur", "Ali", "hakaret");
@@ -167,27 +182,26 @@ final class PluginTests {
         });
         test("Admin örneği: küfürden sonra hakaret → ekstra süreyle 4 saat", () -> {
             fresh();
-            cmd(rehber, "sustur", "Ali", "kufur");
-            rehber.take();
+            pastMute(ali, "kufur", "saygi", 4 * HOUR); // dün küfürden susturulmuştu
             cmd(rehber, "sustur", "Ali", "hakaret");
             contains(rehber.take(), "Hafızadaki ihlal: 0 aynı, 1 farklı sebep");
             List<Punishment> h = history(ali.getUniqueId());
             eq(h.get(1).end() - h.get(1).start(), 4 * HOUR);
         });
-        test("aktif-susturmada: engelle → ikinci ceza reddedilir", () -> {
-            fresh(c -> put(c, "genel.aktif-susturmada", "engelle"), null);
+        test("Varsayılan: susturulmuş oyuncuya ikinci ceza atılmaz", () -> {
+            fresh(NO_LOCK, null);
             cmd(rehber, "sustur", "Ali", "hakaret");
             rehber.take();
             cmd(rehber, "sustur", "Ali", "kufur");
-            contains(rehber.take(), "Ali zaten susturulmuş. Kalan: 2 saat");
+            contains(rehber.take(), "Ali zaten susturulmuş, yeni ceza uygulanmadı. Kalan: 2 saat (Hakaret, Rehber)");
             eq(history(ali.getUniqueId()).size(), 1);
         });
         test("Sınırsız susturma varken yeni ceza 'uzat' modunda da reddedilir", () -> {
-            fresh();
+            fresh(STACKING, null);
             cmd(rehber, "sustur", "Ali", "din");
             contains(rehber.take(), "Ali susturuldu: Sınırsız (Dini Değerlere Küfür / Hakaret)");
             cmd(rehber, "sustur", "Ali", "hakaret");
-            contains(rehber.take(), "zaten susturulmuş. Kalan: Sınırsız");
+            contains(rehber.take(), "zaten susturulmuş, yeni ceza uygulanmadı. Kalan: Sınırsız");
         });
         test("Spam ilk seferde yalnızca uyarı verir, oyuncu konuşabilir", () -> {
             fresh();
@@ -199,7 +213,7 @@ final class PluginTests {
             eq(history(ali.getUniqueId()).get(0).type(), Type.UYARI);
         });
         test("Spam uyarıdan sonra → 10 dk susturma", () -> {
-            fresh();
+            fresh(NO_LOCK, null);
             cmd(rehber, "sustur", "Ali", "spam");
             cmd(rehber, "sustur", "Ali", "spam");
             contains(rehber.take(), "Ali susturuldu: 10 dakika");
@@ -306,7 +320,7 @@ final class PluginTests {
             eq(history(ali.getUniqueId()).get(0).reasonName(), "-");
         });
         test("/msustur sonrası /sustur: süre manuel cezadan etkilenmez", () -> {
-            fresh();
+            fresh(STACKING, null);
             cmd(asistan, "msustur", "Ali", "1sa");
             cmd(rehber, "sustur", "Ali", "hakaret");
             List<Punishment> h = history(ali.getUniqueId());
@@ -324,7 +338,7 @@ final class PluginTests {
             eq(history(ali.getUniqueId()).get(0).removedBy(), "Asistan");
         });
         test("/susturkaldir sıradaki (eklenmiş) cezaları da kaldırır", () -> {
-            fresh();
+            fresh(STACKING, null);
             cmd(rehber, "sustur", "Ali", "hakaret");
             cmd(rehber, "sustur", "Ali", "hakaret");
             cmd(asistan, "susturkaldir", "Ali");
@@ -359,7 +373,7 @@ final class PluginTests {
             contains(rehber.take(), "Ali için kayıt yok");
         });
         test("Kayıtlar en yeni üstte, tür/sebep/süre/durum ile listelenir", () -> {
-            fresh();
+            fresh(NO_LOCK, null);
             cmd(rehber, "sustur", "Ali", "spam");
             cmd(rehber, "sustur", "Ali", "kufur");
             rehber.take();
@@ -370,7 +384,7 @@ final class PluginTests {
             yes(m.get(2).contains("Uyarı Spam"), "ikinci satır: " + m.get(2));
         });
         test("Kategori hafızası gösterilir", () -> {
-            fresh();
+            fresh(STACKING, null);
             cmd(rehber, "sustur", "Ali", "kufur");
             cmd(rehber, "sustur", "Ali", "hakaret");
             rehber.take();
@@ -533,7 +547,7 @@ final class PluginTests {
             eq(plugin.settings().reasonCount(), 13);
         });
         test("Sebep ayarla tekrar x3 → sonraki cezada uygulanır", () -> {
-            fresh();
+            fresh(STACKING, null);
             cmd(admin, "cezasistemi", "sebep", "ayarla", "hakaret", "tekrar", "x3");
             contains(admin.take(), "hakaret » tekrar = x3");
             cmd(rehber, "sustur", "Ali", "hakaret");
@@ -617,7 +631,7 @@ final class PluginTests {
             eq(plugin.settings().category("gecici"), null);
         });
         test("Kategori ayarla farkli-sebep-etkisi 0 → küfür hakareti uzatmaz", () -> {
-            fresh();
+            fresh(STACKING, null);
             cmd(admin, "cezasistemi", "kategori", "ayarla", "saygi", "farkli-sebep-etkisi", "0");
             cmd(rehber, "sustur", "Ali", "kufur");
             cmd(rehber, "sustur", "Ali", "hakaret");

@@ -90,12 +90,14 @@ final class Settings {
 
     final long forgetAfter;
     final ActiveMuteMode activeMuteMode;
+    /** Bir oyuncuya işlem yapıldıktan sonra başka işlem yapılamayan süre (0 = kapalı). */
+    final long actionCooldown;
     final boolean countRemoved, notifyOnJoin, broadcast;
     final Set<String> blockedCommands = new HashSet<>();
     final int historyPageSize;
     final String dateFormat;
     // Uyarı sistemi (config.yml > uyari-sistemi)
-    final long warnCooldown, warnForget;
+    final long warnForget;
     final Screen warnScreen, muteScreen;
     final boolean newPlayerProtection;
     final long newPlayerPlaytime;
@@ -109,7 +111,8 @@ final class Settings {
 
         long forget = durationOr(config.getString("genel.unutma-suresi", "7g"), 7L * 86_400_000, "genel.unutma-suresi", errors);
         this.forgetAfter = forget == Text.PERMANENT ? 0 : forget;
-        this.activeMuteMode = Text.fold(config.getString("genel.aktif-susturmada", "uzat")).equals("engelle") ? ActiveMuteMode.ENGELLE : ActiveMuteMode.UZAT;
+        this.activeMuteMode = Text.fold(config.getString("genel.aktif-susturmada", "engelle")).equals("uzat") ? ActiveMuteMode.UZAT : ActiveMuteMode.ENGELLE;
+        this.actionCooldown = readCooldown(config.getString("genel.islem-bekleme-suresi", "30sn"), errors);
         this.countRemoved = config.getBoolean("genel.kaldirilan-ceza-sayilsin", true);
         this.notifyOnJoin = config.getBoolean("genel.giriste-bildir", true);
         this.broadcast = config.getBoolean("genel.herkese-duyur", false);
@@ -135,7 +138,6 @@ final class Settings {
 
         // ---- Uyarı sistemi ----
         String w = "uyari-sistemi.";
-        this.warnCooldown = Math.max(0, durationOr(config.getString(w + "bekleme-suresi", "30sn"), 30_000, w + "bekleme-suresi", errors));
         long warnForgetRaw = durationOr(config.getString(w + "unutma-suresi", "7g"), 7L * 86_400_000, w + "unutma-suresi", errors);
         this.warnForget = warnForgetRaw == Text.PERMANENT ? 0 : warnForgetRaw;
         this.warnScreen = readScreen(config, w + "ekran", "&c&l⚠ UYARI ⚠", "&f{sebep}", "minecraft:entity.villager.no");
@@ -271,6 +273,14 @@ final class Settings {
     private void register(String name, Reason reason, String path, List<String> errors) {
         Reason existing = reasonLookup.putIfAbsent(Text.compact(name), reason);
         if (existing != null && existing != reason) errors.add(path + ": '" + name + "' adı '" + existing.key() + "' sebebinde de kullanılıyor");
+    }
+
+    /** "30sn" → ms; "yok" veya "0" → 0 (kapalı). */
+    private static long readCooldown(String raw, List<String> errors) {
+        String v = raw == null ? "" : Text.fold(raw);
+        if (v.equals("yok") || v.equals("0")) return 0;
+        long value = durationOr(raw, 30_000, "genel.islem-bekleme-suresi", errors);
+        return value == Text.PERMANENT ? 0 : value;
     }
 
     private static long durationOr(String raw, long fallback, String path, List<String> errors) {

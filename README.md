@@ -1,4 +1,4 @@
-# DiyojenMute 1.1.0
+# DiyojenMute 1.2.0
 
 Paper ve Folia **1.21.11** için sebep ve kategori tabanlı susturma ve uyarı sistemi. Ceza tekrarlandıkça süre artar, oyuncu bir süre ceza almazsa geçmişi yavaş yavaş silinir. Uyarılar oyuncunun ekranında gösterilir, aynı sebepten sınır dolunca otomatik susturma uygulanır.
 
@@ -6,7 +6,7 @@ Paper ve Folia **1.21.11** için sebep ve kategori tabanlı susturma ve uyarı s
 
 > **İndirme:** Derlenmiş jar dosyası [Releases](../../releases/latest) sayfasındadır.
 
-1. `DiyojenMute-1.1.0.jar` dosyasını `plugins/` klasörüne koyun ve sunucuyu başlatın.
+1. `DiyojenMute-1.2.0.jar` dosyasını `plugins/` klasörüne koyun ve sunucuyu başlatın.
 2. `plugins/DiyojenMute/` içinde üç ayar dosyası oluşur:
    - `config.yml`: genel ayarlar, uyarı sistemi ayarları, `/msustur` rütbe sınırları, mesajlar ve veritabanı
    - `sebepler.yml`: ceza kategorileri ve sebepler (sunucunun mevcut ceza tablosu hazır yüklüdür)
@@ -54,6 +54,16 @@ Sebep yazarken Türkçe karakter ve büyük/küçük harf önemli değildir: `K�
 - **Sebebe özel yetki:** Bir sebebi yalnızca belirli rütbeler kullansın isteniyorsa sebebe `yetki: diyojenmute.sebep.agir` yazılır ve bu izin o rütbelere verilir.
 - Hiçbir izin varsayılan olarak oyunculara açık değildir. OP'ler hepsine sahiptir.
 
+## Bir suça tek ceza
+
+Birden fazla yetkili aynı olaya aynı anda müdahale ettiğinde oyuncu iki ceza almasın diye:
+
+- **Susturulmuş oyuncuya yeni ceza atılmaz.** `/sustur`, `/msustur` ve `/uyar` "bu oyuncu zaten susturulmuş, yeni ceza uygulanmadı" mesajıyla reddedilir. Mesajda kalan süre, cezanın sebebi ve cezayı kimin verdiği de yazar.
+- **İlk işlem geçerlidir.** Bir oyuncuya uyarı ya da mute uygulandıktan sonra 30 saniye boyunca hiçbir yetkili ona yeni uyarı/mute uygulayamaz. Deneyen yetkili, oyuncunun kaç saniye önce kim tarafından işlem gördüğünü görür. Örneğin bir rehber uyarırken diğeri aynı olaya mute atamaz. Aynı anda yazılan komutlardan yalnızca ilki geçer.
+- **Düzeltme:** `/susturkaldir` ve `/uyarikaldir` kilidi kaldırır, hatalı bir işlem hemen düzeltilebilir. Reddedilen bir girişim kilidi almaz.
+
+Ayarlar (`config.yml > genel`): `aktif-susturmada: engelle` (varsayılan) ve `islem-bekleme-suresi: 30sn` (`yok` = kapalı). Eski davranış (yeni cezanın mevcut cezanın sonuna eklenmesi) istenirse `aktif-susturmada: uzat` yazılabilir.
+
 ## Uyarı sistemi
 
 Yeni bir oyuncunun kuralları bilmeden yaptığı ilk hatada hemen saatlerce susturulmaması için.
@@ -66,7 +76,7 @@ Yeni bir oyuncunun kuralları bilmeden yaptığı ilk hatada hemen saatlerce sus
 
 **Kurallar**
 - **Sebepler ayrı sayılır:** Bir küfür ve bir hakaret uyarısı toplanıp mute'a dönüşmez.
-- **30 saniye bekleme:** Bir oyuncu uyarıldıktan sonra 30 saniye içinde hiçbir yetkili onu tekrar uyaramaz. Deneyen yetkili, oyuncunun kaç saniye önce kim tarafından uyarıldığını görür. Aynı anda komut yazan yetkililerden yalnızca biri geçer.
+- **30 saniye kilit:** Bir oyuncu uyarıldıktan sonra 30 saniye içinde hiçbir yetkili ona yeni uyarı veya mute uygulayamaz (yukarıdaki "Bir suça tek ceza" bölümü).
 - **Unutma:** 7 günden eski uyarılar sayılmaz (`uyari-sistemi.unutma-suresi`).
 - **Çevrimdışı oyuncu:** Oyundan çıkmış bir oyuncu da uyarılabilir. Sunucuya girdiğinde "Sen yokken X uyarı aldın" listesi ve uyarı ekranı gösterilir.
 - **Bağlantı:** `/uyar spam` ile uyarılan oyuncuya sonradan `/sustur spam` atılırsa "önce uyarı" adımı atlanır, doğrudan susturulur.
@@ -115,7 +125,7 @@ Kayıtlar veritabanından silinmez. `/cezagecmisi` her zaman tam geçmişi göst
 
 **5. Önce uyarı.** `once-uyari: true` olan sebeplerde (Spam, Tartışma) ilk `/sustur` yalnızca uyarı verir. Oyuncu devam ederse temel süre uygulanır, sonra da tekrar kuralı. Spam örneği: uyarı → 10 dk → 30 dk → 90 dk. Uyarı da `unutma-suresi` dolunca geçersiz olur.
 
-**Zaten susturulmuş oyuncu:** `aktif-susturmada: uzat` ayarında yeni ceza mevcut cezanın sonuna eklenir. `engelle` ayarında komut reddedilir.
+**Zaten susturulmuş oyuncu:** Varsayılan olarak (`aktif-susturmada: engelle`) yeni ceza reddedilir. `uzat` ayarında yeni ceza mevcut cezanın sonuna eklenir.
 
 ## Oyun içinden sebep, kategori ve uyarı yönetimi (yalnızca admin)
 
@@ -195,27 +205,29 @@ Spam (x3) ve Tartışma (x2) dışındaki tekrar oranları ve maksimumlar mevcut
 
 ### Otomatik testler
 
-`test/` klasöründe **241 otomatik test** var. Sonuç: **241/241 geçti** (ayrıntı: `test/test-raporu.md`).
+`test/` klasöründe **257 otomatik test** var. Sonuç: **257/257 geçti** (ayrıntı: `test/test-raporu.md`).
 
 | Bölüm | Test | Kapsam |
 |---|---|---|
 | 1–6. Temel mantık | 88 | Süre/metin, tekrar kuralı, ayar okuma, süre hesabı, SQLite, veri servisi |
 | 7–12. Mute komutları | 82 | Açılış, `/sustur`, `/msustur`, `/susturkaldir`, `/cezagecmisi`, sohbet engeli, `/cezasistemi` |
 | 13. Uyarı ayarları | 7 | `uyarilar.yml`, ekran ayarları, hatalı bağlantılar |
-| 14. `/uyar` | 16 | Mesajlar, ekran ve ses, Folia zamanlayıcısı, 30 sn bekleme, aynı anda 10 yetkili |
+| 14. `/uyar` | 16 | Mesajlar, ekran ve ses, Folia zamanlayıcısı, 30 sn kilit, aynı anda 10 yetkili |
 | 15. Sayım ve otomatik mute | 18 | 2. uyarıda mute, eşik 3, tekrar ve kategori artışı, sayım sıfırlama, unutma, `/uyarikaldir` |
 | 16. Çevrimdışı ve ekran | 8 | Girişte gösterme, görüldü işareti, özel ekran yazısı ve sesi, açıklamasız alt başlık |
 | 17. Yeni oyuncu koruması | 7 | Oynama süresi, hariç sebepler, kapatma, çevrimdışı oyuncu |
 | 18. `/cezasistemi uyari` | 12 | Ekleme, ayarlama, silme, bağlı mute sebebinin silinmesi |
 | 19. Veritabanı geçişi | 3 | 1.0.0 veritabanının 1.1.0'a sorunsuz yükseltilmesi |
+| 20. Bir suça tek ceza | 16 | Susturulmuş oyuncuya ceza/uyarı yok, işlem kilidi, aynı anda 10 yetkili (kilit açık ve kapalı), çevrimdışı oyuncu, kilidin geri verilmesi |
 
 ### Gerçek sunucu denemesi
 
-1.1.0, gerçek **Paper 1.21.11 (build 132)** sunucusunda denendi. Sunucuya bir test botu (mineflayer) oyuncu olarak girdi, yetkili komutları sunucu konsolundan gönderildi. Üç çalıştırmada eklentiden gelen hata sayısı sıfır, açılış ve kapanış temiz. Senaryolar `test/gercek-sunucu/` klasöründedir.
+1.1.0 ve 1.2.0, gerçek **Paper 1.21.11 (build 132)** sunucusunda denendi. Sunucuya bir test botu (mineflayer) oyuncu olarak girdi, yetkili komutları sunucu konsolundan gönderildi. Altı çalıştırmada eklentiden gelen hata sayısı sıfır, açılış ve kapanış temiz. Senaryolar `test/gercek-sunucu/` klasöründedir.
 
 Doğrulananlar:
 - **Açılış ve veritabanı:** Eklenti açıldı. 1.0.0 ile oluşmuş gerçek bir veritabanı yükseltildi; eski 4 kayıt korundu ve `/cezagecmisi` ile göründü.
-- **Uyarı:** Oyuncunun ekranına uyarı başlığı, açıklamalı alt başlık ve ses ulaştı. 30 saniye bekleme ikinci uyarıyı engelledi.
+- **Uyarı:** Oyuncunun ekranına uyarı başlığı, açıklamalı alt başlık ve ses ulaştı. 30 saniye kilidi ikinci uyarıyı engelledi.
+- **Bir suça tek ceza (1.2.0):** Aynı anda gönderilen iki ceza komutundan yalnızca ilki uygulandı, oyuncu tek bir "Susturuldun" mesajı aldı. Susturulmuş oyuncuya atılan `/sustur`, `/msustur` ve `/uyar` "zaten susturulmuş" diye reddedildi. `/susturkaldir` sonrası düzeltme cezası hemen uygulanabildi.
 - **Otomatik mute:** 2. küfür uyarısında 4 saat mute atıldı; "SUSTURULDUN" ekranı ve örs sesi geldi.
 - **Engelleme:** Susturulmuş oyuncunun sohbeti ve `/msg` komutu engellendi. `/susturkaldir` sonrası oyuncu tekrar yazabildi.
 - **Yeni oyuncu koruması:** Gerçek oynama süresi okundu ve `/sustur` yerine uyarı verildi.

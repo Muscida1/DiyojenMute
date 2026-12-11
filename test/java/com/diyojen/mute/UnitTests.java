@@ -171,10 +171,11 @@ final class UnitTests {
             eq(s.findReason("din").key(), "dini-degerler");
             eq(s.findReason("olmayan"), null);
         });
-        test("Genel ayarlar: engellenen komutlar, uzat modu, sayfa boyutu", () -> {
+        test("Genel ayarlar: engellenen komutlar, engelle modu, 30 sn işlem kilidi, sayfa boyutu", () -> {
             Settings s = defaults();
             yes(s.blockedCommands.containsAll(List.of("msg", "tell", "r", "mail")), "komut listesi eksik");
-            eq(s.activeMuteMode, Settings.ActiveMuteMode.UZAT);
+            eq(s.activeMuteMode, Settings.ActiveMuteMode.ENGELLE);
+            eq(s.actionCooldown, 30 * SEC);
             eq(s.historyPageSize, 8);
             eq(s.countRemoved, true);
         });

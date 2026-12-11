@@ -6,17 +6,11 @@ import com.diyojen.mute.Settings.WarnReason;
 import org.bukkit.command.CommandSender;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 
-/** Uyarı komutları: /uyar, /uyarikaldir (+ aynı oyuncuya art arda uyarı atılmasını engelleyen bekleme süresi) */
+/** Uyarı komutları: /uyar, /uyarikaldir */
 final class WarnCommands extends BaseCommand {
 
     private final Punisher punisher;
-
-    /** Oyuncu → son uyarı. Bekleme süresi dolmadan başka bir yetkili aynı oyuncuyu uyaramaz. */
-    private record LastWarn(long time, String staff) {}
-    private final Map<UUID, LastWarn> lastWarns = new ConcurrentHashMap<>();
 
     WarnCommands(DiyojenMute plugin) {
         super(plugin);
@@ -63,32 +57,13 @@ final class WarnCommands extends BaseCommand {
             Settings.send(sender, s.msg("sebep-yetki-yok", "sebep", reason.name()));
             return;
         }
-        if (!claimCooldown(sender, target, s)) return;
+        ActionLock.Holder lock = plugin.actionLock().claim(sender, target, s);
+        if (lock == null) return; // başka bir yetkili az önce işlem yaptı
 
         String note = join(args, 2);
-        async(sender, s, () -> punisher.warn(sender, target, reason, note, s));
-    }
-
-    /**
-     * Oyuncu son "bekleme-suresi" içinde uyarıldıysa reddeder; değilse bekleme süresini bu yetkili adına başlatır.
-     * compute() atomik olduğu için aynı anda yazan iki yetkiliden yalnızca biri geçer.
-     */
-    private boolean claimCooldown(CommandSender sender, Target target, Settings s) {
-        long now = System.currentTimeMillis();
-        AtomicReference<LastWarn> blocking = new AtomicReference<>();
-        lastWarns.compute(target.uuid(), (uuid, last) -> {
-            if (last != null && now - last.time() < s.warnCooldown) {
-                blocking.set(last);
-                return last;
-            }
-            return new LastWarn(now, sender.getName());
+        async(sender, s, () -> {
+            if (!punisher.warn(sender, target, reason, note, s)) plugin.actionLock().giveBack(target.uuid(), lock);
         });
-        LastWarn last = blocking.get();
-        if (last == null) return true;
-        long secondsLeft = (s.warnCooldown - (now - last.time()) + 999) / 1000;
-        Settings.send(sender, s.msg("uyari-bekleme", "oyuncu", target.name(), "yetkili", last.staff(),
-                "gecen", (now - last.time()) / 1000, "kalan", secondsLeft));
-        return false;
     }
 
     private void sendWarnReasonList(CommandSender sender, Settings s) {
@@ -129,7 +104,7 @@ final class WarnCommands extends BaseCommand {
                 return;
             }
             for (Punishment p : counted) plugin.service().markRemoved(p, sender.getName(), now);
-            lastWarns.remove(target.uuid());
+            plugin.actionLock().release(target.uuid());
             Settings.send(sender, s.msg("uyari-kaldir-yetkili", "oyuncu", target.name(), "sayi", counted.size()));
             punisher.notifyStaff(s, s.msg("bildirim-uyari-kaldir", "yetkili", sender.getName(), "oyuncu", target.name(), "sayi", counted.size()), sender);
         });

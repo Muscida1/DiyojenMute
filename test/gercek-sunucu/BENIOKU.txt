@@ -6,4 +6,6 @@ Gerçek sunucu denemesi (mineflayer botu)
      tail -f console.in | java -jar paper.jar --nogui
 2. Bu klasörde:  npm install mineflayer@4.39.0
 3. senaryo.js ve senaryo2.js içindeki CONSOLE yolunu kendi console.in dosyanıza göre düzeltin.
-4. node senaryo.js   (çıktı: bot.log)     node senaryo2.js   (çıktı: bot2.log)
+4. node senaryo.js, node senaryo2.js, node senaryo3.js   (çıktılar: bot.log, bot2.log, bot3.log)
+   senaryo3.js (1.2.0, bir suça tek ceza) için config.yml'de yeni-oyuncu-korumasi.acik: false yapın;
+   aksi halde bot yeni oyuncu olduğu için ilk ceza uyarıya döner.

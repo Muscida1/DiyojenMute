@@ -74,8 +74,12 @@ final class MuteCommands extends BaseCommand {
             Settings.send(sender, s.msg("sebep-yetki-yok", "sebep", reason.name()));
             return;
         }
+        ActionLock.Holder lock = plugin.actionLock().claim(sender, target, s);
+        if (lock == null) return; // başka bir yetkili az önce işlem yaptı
         String note = join(args, 2);
-        async(sender, s, () -> punisher.reasonMute(sender, target, reason, note, s));
+        async(sender, s, () -> {
+            if (!punisher.reasonMute(sender, target, reason, note, s)) plugin.actionLock().giveBack(target.uuid(), lock);
+        });
     }
 
     private void sendReasonList(CommandSender sender, Settings s) {
@@ -111,8 +115,12 @@ final class MuteCommands extends BaseCommand {
             Settings.send(sender, s.msg("limit-asildi", "limit", Text.formatDuration(limit)));
             return;
         }
+        ActionLock.Holder lock = plugin.actionLock().claim(sender, target, s);
+        if (lock == null) return;
         String reasonText = args.length > 2 ? join(args, 2) : "-";
-        async(sender, s, () -> punisher.manualMute(sender, target, duration, reasonText, s));
+        async(sender, s, () -> {
+            if (!punisher.manualMute(sender, target, duration, reasonText, s)) plugin.actionLock().giveBack(target.uuid(), lock);
+        });
     }
 
     // ===================== /susturkaldir <oyuncu> [not] =====================
@@ -133,6 +141,7 @@ final class MuteCommands extends BaseCommand {
                 return;
             }
             for (Punishment p : active) plugin.service().markRemoved(p, sender.getName(), now);
+            plugin.actionLock().release(target.uuid());
             Settings.send(sender, s.msg("kaldir-yetkili", "oyuncu", target.name()));
             Settings.send(target.online(), s.msg("susturman-kaldirildi", "yetkili", sender.getName()));
             punisher.notifyStaff(s, s.msg("bildirim-kaldir", "yetkili", sender.getName(), "oyuncu", target.name()), sender);

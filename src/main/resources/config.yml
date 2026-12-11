@@ -25,10 +25,16 @@ genel:
   # Uyarılar da bu süre sonunda geçersiz olur.
   unutma-suresi: 7g
 
-  # Zaten susturulmuş bir oyuncuya yeni /sustur veya /msustur atılırsa:
-  #   uzat    -> yeni ceza mevcut susturmanın bitişine eklenir
-  #   engelle -> komut reddedilir
-  aktif-susturmada: uzat
+  # Zaten susturulmuş bir oyuncuya yeni /sustur, /msustur veya /uyar atılırsa:
+  #   engelle -> reddedilir, "zaten susturulmuş" denir (bir suça iki ceza verilmez)
+  #   uzat    -> yeni ceza mevcut susturmanın bitişine eklenir (cezalar üst üste biner)
+  aktif-susturmada: engelle
+
+  # İşlem kilidi: bir oyuncuya uyarı veya mute uygulandıktan sonra bu süre boyunca hiçbir
+  # yetkili ona yeni uyarı/mute uygulayamaz. Aynı olaya aynı anda müdahale eden yetkililerden
+  # yalnızca ilkinin işlemi geçerli olur. /susturkaldir ve /uyarikaldir kilidi kaldırır.
+  # "yok" = kapalı.
+  islem-bekleme-suresi: 30sn
 
   # /susturkaldir ile erken kaldırılan cezalar tekrar hesabında sayılsın mı?
   # (Hatalı atılan bir cezayı tamamen silmek için: /cezasistemi kayitsil <id>)
@@ -63,9 +69,6 @@ msustur-limitleri:
 #  Uyarı sistemi (/uyar). Uyarı sebepleri "uyarilar.yml" dosyasındadır.
 # ---------------------------------------------------------------------
 uyari-sistemi:
-  # Bir oyuncu uyarıldıktan sonra bu süre boyunca (hiçbir yetkili) ona tekrar /uyar atamaz.
-  bekleme-suresi: 30sn
-
   # Uyarılar bu süre sonunda sayılmaz (ör. 7 gün önceki küfür uyarısı yeni küfürde mute'a dönmez).
   # "sinirsiz" = hiç unutulmaz.
   unutma-suresi: 7g
@@ -125,7 +128,7 @@ mesajlar:
   gecersiz-sure: "{onek}&c'{girdi}' geçerli bir süre değil. Örnek: 10dk, 2sa, 1g, 1sa30dk, sinirsiz"
   limit-asildi: "{onek}&cRütben en fazla &f{limit} &csusturma atabilir."
   muaf: "{onek}&c{oyuncu} susturulamaz."
-  zaten-susturulmus: "{onek}&c{oyuncu} zaten susturulmuş. Kalan: &f{kalan}"
+  zaten-susturulmus: "{onek}&c{oyuncu} zaten susturulmuş, yeni ceza uygulanmadı. &7Kalan: &f{kalan} &8({sebep}, {yetkili})"
   susturulmamis: "{onek}&c{oyuncu} şu an susturulmuş değil."
   veritabani-hatasi: "{onek}&cVeritabanı hatası oluştu, konsolu kontrol edin."
 
@@ -155,7 +158,7 @@ mesajlar:
   uyar-yetkili: "{onek}&f{oyuncu} &7uyarıldı: &e{sebep} &8({sayi}/{esik})"
   uyar-cevrimdisi: "&8» &7Oyuncu çevrimdışı, uyarıyı sunucuya girince görecek."
   uyar-otomatik-mute-yetkili: "{onek}&f{oyuncu} &7aynı sebepten &c{esik}. &7kez uyarıldı (&e{uyari}&7) ve otomatik susturuldu: &c{sure} &8({sebep})"
-  uyari-bekleme: "{onek}&c{oyuncu} {gecen} saniye önce &f{yetkili} &ctarafından uyarıldı. &7{kalan} saniye sonra tekrar uyarabilirsin."
+  islem-bekleme: "{onek}&c{oyuncu} {gecen} saniye önce &f{yetkili} &ctarafından işlem gördü, ikinci işlem uygulanmadı. &7({kalan} sn sonra tekrar işlem yapılabilir)"
   uyari-kaldir-yetkili: "{onek}&f{oyuncu} &7oyuncusunun &f{sayi} &7uyarısı kaldırıldı."
   uyari-yok: "{onek}&7{oyuncu} oyuncusunun sayılan bir uyarısı yok."
   otomatik-mute-notu: "Otomatik: {esik}. uyarı ({sebep})"

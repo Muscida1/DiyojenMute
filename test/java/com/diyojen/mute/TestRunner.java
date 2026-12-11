@@ -14,6 +14,7 @@ public final class TestRunner {
         UnitTests.run();
         PluginTests.run();
         WarnTests.run();
+        LockTests.run();
 
         long ok = TestKit.RESULTS.stream().filter(TestKit.Outcome::ok).count();
         long fail = TestKit.RESULTS.size() - ok;

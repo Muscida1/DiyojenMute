@@ -1,7 +1,7 @@
 # DiyojenMute test raporu
 
-Tarih: 11.12.2026 17:56  
-Sonuç: **241 test, 241 geçti, 0 başarısız**
+Tarih: 11.12.2026 18:26  
+Sonuç: **257 test, 257 geçti, 0 başarısız**
 
 ## 1. Süre ve metin işleme (Text)
 
@@ -45,7 +45,7 @@ Sonuç: **241 test, 241 geçti, 0 başarısız**
 | T026 | Dini/Milli değerler sınırsız | ✅ |
 | T027 | Kategori ayarları: farklı sebep etkisi ve unutma süresi | ✅ |
 | T028 | Sebep adla, Türkçe karakterle, takma adla bulunur | ✅ |
-| T029 | Genel ayarlar: engellenen komutlar, uzat modu, sayfa boyutu | ✅ |
+| T029 | Genel ayarlar: engellenen komutlar, engelle modu, 30 sn işlem kilidi, sayfa boyutu | ✅ |
 | T030 | Kategoriye özel unutma süresi genel değeri ezer | ✅ |
 | T031 | unutma-suresi: sinirsiz → hiç unutmaz (0) | ✅ |
 | T032 | Hatalı süreli sebep atlanır, diğerleri çalışır, uyarı yazılır | ✅ |
@@ -143,9 +143,9 @@ Sonuç: **241 test, 241 geçti, 0 başarısız**
 | T099 | Susturulan oyuncuya sebep, süre ve yetkili bildirilir | ✅ |
 | T100 | Bildirim yalnızca bildirim izni olanlara ve konsola gider | ✅ |
 | T101 | Not eklenebilir ve kaydedilir | ✅ |
-| T102 | Susturulmuşken 2. hakaret: sona eklenir, 4 saat, toplam 6 saat | ✅ |
+| T102 | aktif-susturmada: uzat (isteğe bağlı) → 2. hakaret sona eklenir, 4 saat, toplam 6 saat | ✅ |
 | T103 | Admin örneği: küfürden sonra hakaret → ekstra süreyle 4 saat | ✅ |
-| T104 | aktif-susturmada: engelle → ikinci ceza reddedilir | ✅ |
+| T104 | Varsayılan: susturulmuş oyuncuya ikinci ceza atılmaz | ✅ |
 | T105 | Sınırsız susturma varken yeni ceza 'uzat' modunda da reddedilir | ✅ |
 | T106 | Spam ilk seferde yalnızca uyarı verir, oyuncu konuşabilir | ✅ |
 | T107 | Spam uyarıdan sonra → 10 dk susturma | ✅ |
@@ -257,7 +257,7 @@ Sonuç: **241 test, 241 geçti, 0 başarısız**
 | T183 | Ekran Folia uyumlu şekilde oyuncunun zamanlayıcısıyla gönderilir | ✅ |
 | T184 | Uyarılan oyuncu susturulmaz, konuşmaya devam eder | ✅ |
 | T185 | Yetkililere bildirim gider (bildirim izni olanlar) | ✅ |
-| T186 | 30 saniye bekleme: başka rehber aynı oyuncuyu uyaramaz | ✅ |
+| T186 | 30 saniye işlem kilidi: başka rehber aynı oyuncuyu uyaramaz | ✅ |
 | T187 | Bekleme oyuncuya özeldir: başka oyuncu hemen uyarılabilir | ✅ |
 | T188 | Bekleme süresi dolunca tekrar uyarılabilir | ✅ |
 | T189 | Aynı anda 10 yetkili uyarırsa yalnızca biri geçer | ✅ |
@@ -284,8 +284,8 @@ Sonuç: **241 test, 241 geçti, 0 başarısız**
 | T205 | /uyarikaldir: sayılan uyarılar kaldırılır, bekleme de sıfırlanır | ✅ |
 | T206 | /uyarikaldir <oyuncu> <sebep> yalnızca o sebebi kaldırır | ✅ |
 | T207 | /uyarikaldir: uyarısı yoksa bilgi verir; rehberin izni yoktur | ✅ |
-| T208 | Zaten susturulmuş oyuncuda otomatik mute sona eklenir | ✅ |
-| T209 | 'engelle' modunda otomatik mute reddedilir ama uyarı kaydedilir | ✅ |
+| T208 | 'uzat' modunda zaten susturulmuş oyuncuda otomatik mute sona eklenir | ✅ |
+| T209 | Varsayılan: susturulmuş oyuncuya uyarı da atılmaz | ✅ |
 | T210 | /uyar spam sonrası /sustur spam doğrudan susturur (uyarı adımı atlanır) | ✅ |
 | T211 | Yalnızca uyarı sebebi (mute-sebebi: yok) hiç susturmaz | ✅ |
 
@@ -338,3 +338,24 @@ Sonuç: **241 test, 241 geçti, 0 başarısız**
 | T239 | Eski tabloya 'goruldu' sütunu eklenir, eski kayıtlar korunur | ✅ |
 | T240 | Geçiş iki kez çalışsa da sorun çıkmaz | ✅ |
 | T241 | Görüldü işareti kaydedilir | ✅ |
+
+## 20. Bir suça tek ceza (1.2.0)
+
+| No | Test | Sonuç |
+|---|---|---|
+| T242 | İki rehber art arda /sustur: ilki geçer, ikincisi reddedilir | ✅ |
+| T243 | Reddedilen işlem oyuncuya ve yetkililere ikinci kez bildirilmez | ✅ |
+| T244 | Uyarı + mute çakışması: rehber uyarınca diğeri aynı olaya mute atamaz | ✅ |
+| T245 | Mute + uyarı çakışması: susturulan oyuncuya aynı anda uyarı da atılamaz | ✅ |
+| T246 | /msustur da kilide tabidir | ✅ |
+| T247 | Aynı anda 10 yetkili /sustur → tek mute | ✅ |
+| T248 | Kilit kapalı olsa bile aynı anda 10 /sustur → tek mute (veritabanı sırası) | ✅ |
+| T249 | Çevrimdışı oyuncuya aynı anda 10 /sustur (kilit kapalı) → tek mute | ✅ |
+| T250 | Kilit süresi geçse de susturulmuş oyuncuya yeni ceza atılmaz | ✅ |
+| T251 | Reddedilen girişim kilidi almaz: sonraki yetkili 'zaten susturulmuş' görür | ✅ |
+| T252 | Susturulmuş oyuncuya /msustur reddedilir | ✅ |
+| T253 | Susturulmuş oyuncuya 'önce uyarı' sebebi (spam) uyarı da kaydetmez | ✅ |
+| T254 | /susturkaldir kilidi kaldırır: hatalı ceza hemen düzeltilebilir | ✅ |
+| T255 | /uyarikaldir kilidi kaldırır | ✅ |
+| T256 | Kilit oyuncuya özeldir: başka oyuncuya hemen işlem yapılabilir | ✅ |
+| T257 | Ayar: islem-bekleme-suresi 'yok' kapatır, '2dk' değiştirir; aktif-susturmada 'uzat' okunur | ✅ |

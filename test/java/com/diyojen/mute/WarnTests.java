@@ -41,7 +41,7 @@ final class WarnTests {
 
     /** Bekleme süresini 1 saniyeye indirir (art arda uyarı senaryoları için). */
     static void fastCooldown() throws Exception {
-        fresh(c -> put(c, "uyari-sistemi.bekleme-suresi", "1sn"), null, null);
+        fresh(c -> put(c, "genel.islem-bekleme-suresi", "1sn"), null, null);
     }
 
     static void waitCooldown() throws InterruptedException {
@@ -87,7 +87,7 @@ final class WarnTests {
         });
         test("Genel uyarı ayarları: bekleme 30sn, unutma 7g, yeni oyuncu 3sa + 5 hariç sebep", () -> {
             Settings s = UnitTests.defaults();
-            eq(s.warnCooldown, 30 * SEC);
+            eq(s.actionCooldown, 30 * SEC);
             eq(s.warnForget, 7 * DAY);
             eq(s.newPlayerProtection, true);
             eq(s.newPlayerPlaytime, 3 * HOUR);
@@ -182,11 +182,11 @@ final class WarnTests {
             contains(asistan.take(), "[Uyarı] Rehber » Ali | Hakaret (1/2)");
             notContains(rehber.take(), "[Uyarı] Rehber");
         });
-        test("30 saniye bekleme: başka rehber aynı oyuncuyu uyaramaz", () -> {
+        test("30 saniye işlem kilidi: başka rehber aynı oyuncuyu uyaramaz", () -> {
             fresh();
             cmd(rehber, "uyar", "Ali", "kufur");
             cmd(rehber2, "uyar", "Ali", "hakaret");
-            contains(rehber2.take(), "Ali 0 saniye önce Rehber tarafından uyarıldı. 30 saniye sonra tekrar uyarabilirsin.");
+            contains(rehber2.take(), "Ali 0 saniye önce Rehber tarafından işlem gördü, ikinci işlem uygulanmadı. (30 sn sonra tekrar işlem yapılabilir)");
             eq(warnsOf(ali).size(), 1);
         });
         test("Bekleme oyuncuya özeldir: başka oyuncu hemen uyarılabilir", () -> {
@@ -390,9 +390,10 @@ final class WarnTests {
             cmd(rehber, "uyarikaldir", "Ali");
             contains(rehber.take(), "yetkin yok");
         });
-        test("Zaten susturulmuş oyuncuda otomatik mute sona eklenir", () -> {
-            fastCooldown();
+        test("'uzat' modunda zaten susturulmuş oyuncuda otomatik mute sona eklenir", () -> {
+            fresh(c -> { put(c, "genel.islem-bekleme-suresi", "1sn"); put(c, "genel.aktif-susturmada", "uzat"); }, null, null);
             cmd(asistan, "msustur", "Ali", "1sa");
+            waitCooldown();
             cmd(rehber, "uyar", "Ali", "kufur");
             waitCooldown();
             rehber.take();
@@ -403,26 +404,25 @@ final class WarnTests {
             List<Punishment> h = history(ali.getUniqueId()).stream().filter(x -> x.type() != Type.UYARI).toList();
             eq(h.get(1).start(), h.get(0).end());
         });
-        test("'engelle' modunda otomatik mute reddedilir ama uyarı kaydedilir", () -> {
-            fresh(c -> { put(c, "uyari-sistemi.bekleme-suresi", "1sn"); put(c, "genel.aktif-susturmada", "engelle"); }, null, null);
-            cmd(asistan, "msustur", "Ali", "1sa");
-            cmd(rehber, "uyar", "Ali", "kufur");
+        test("Varsayılan: susturulmuş oyuncuya uyarı da atılmaz", () -> {
+            fresh(c -> put(c, "genel.islem-bekleme-suresi", "1sn"), null, null);
+            cmd(asistan, "msustur", "Ali", "1sa", "reklam");
             waitCooldown();
             rehber.take();
             cmd(rehber, "uyar", "Ali", "kufur");
-            contains(rehber.take(), "Ali zaten susturulmuş");
-            eq(warnsOf(ali).size(), 2);
-            eq(mutesOf(ali).size(), 0);
+            contains(rehber.take(), "Ali zaten susturulmuş, yeni ceza uygulanmadı. Kalan: 59 dakika");
+            eq(warnsOf(ali).size(), 0);
+            notContains(ali.take(), "seni uyardı");
         });
         test("/uyar spam sonrası /sustur spam doğrudan susturur (uyarı adımı atlanır)", () -> {
-            fresh();
+            fresh(c -> put(c, "genel.islem-bekleme-suresi", "yok"), null, null);
             cmd(rehber, "uyar", "Ali", "spam");
             rehber.take();
             cmd(rehber, "sustur", "Ali", "spam");
             contains(rehber.take(), "Ali susturuldu: 10 dakika");
         });
         test("Yalnızca uyarı sebebi (mute-sebebi: yok) hiç susturmaz", () -> {
-            fresh(c -> put(c, "uyari-sistemi.bekleme-suresi", "1sn"), null, w -> put(w, "sebepler.kufur.mute-sebebi", "yok"));
+            fresh(c -> put(c, "genel.islem-bekleme-suresi", "1sn"), null, w -> put(w, "sebepler.kufur.mute-sebebi", "yok"));
             for (int i = 0; i < 3; i++) {
                 cmd(rehber, "uyar", "Ali", "kufur");
                 waitCooldown();
@@ -478,7 +478,7 @@ final class WarnTests {
             notContains(veli.take(), "Sen yokken");
         });
         test("Çevrimdışıyken sınır dolarsa susturulur, girişte ikisini de görür", () -> {
-            fresh(c -> put(c, "uyari-sistemi.bekleme-suresi", "1sn"), null, null);
+            fresh(c -> put(c, "genel.islem-bekleme-suresi", "1sn"), null, null);
             TestPlayer veli = oyuncu("Veli");
             join(veli);
             quit(veli);
@@ -546,7 +546,7 @@ final class WarnTests {
             eq(yeni.titles.size(), 1);
         });
         test("Yeni oyuncu aynı sebebi tekrar ederse normal susturulur", () -> {
-            fresh();
+            fresh(c -> put(c, "genel.islem-bekleme-suresi", "yok"), null, null);
             TestPlayer yeni = oyuncu("Yeni");
             yeni.playTicks = 72_000;
             join(yeni);
