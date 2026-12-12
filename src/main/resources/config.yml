@@ -74,13 +74,13 @@ uyari-sistemi:
   unutma-suresi: 7g
 
   # Uyarılan oyuncunun ekranında çıkan yazı ve ses.
-  # Yer tutucular: {sebep} {yetkili} {mesaj} {sayi} {esik}
+  # Yazılar MiniMessage biçimindedir. Yer tutucular: <sebep> <yetkili> <mesaj> <sayi> <esik>
   # "alt-baslik-mesajsiz": sebebin açıklama mesajı yoksa kullanılan alt başlık.
   # Süreler saniye cinsindendir. Ses: Minecraft ses adı veya "yok".
   ekran:
-    baslik: "&c&l⚠ UYARI ⚠"
-    alt-baslik: "&e{sebep} &7- &f{mesaj}"
-    alt-baslik-mesajsiz: "&e{sebep}"
+    baslik: "<red><bold>⚠ UYARI ⚠"
+    alt-baslik: "<yellow><sebep> <gray>- <white><mesaj>"
+    alt-baslik-mesajsiz: "<yellow><sebep>"
     giris: 0.5
     kalma: 5
     cikis: 1
@@ -88,10 +88,10 @@ uyari-sistemi:
     ses-seviyesi: 1.0
     ses-perdesi: 1.0
 
-  # Uyarı sınırı dolup otomatik susturulduğunda çıkan ekran. Yer tutucular: {sebep} {sure} {yetkili}
+  # Uyarı sınırı dolup otomatik susturulduğunda çıkan ekran. Yer tutucular: <sebep> <sure> <yetkili>
   mute-ekrani:
-    baslik: "&4&lSUSTURULDUN"
-    alt-baslik: "&f{sebep} &7- &c{sure}"
+    baslik: "<dark_red><bold>SUSTURULDUN"
+    alt-baslik: "<white><sebep> <gray>- <red><sure>"
     giris: 0.5
     kalma: 5
     cikis: 1
@@ -116,110 +116,116 @@ zaman-birimleri:
   sinirsiz: "Sınırsız"
 
 # ---------------------------------------------------------------------
-#  Mesajlar - renk kodları: &a, &c ...  | HEX: &#ff5555 | yeni satır: \n
+#  Mesajlar - MiniMessage biçimi: https://docs.advntr.dev/minimessage/format.html
+#   Renk: <red>, <gray>, <#ff5555>   Biçim: <bold>, <italic>   Sıfırlama: <reset>
+#   Geçiş/efekt: <gradient:red:gold>yazı</gradient>, <hover:show_text:'açıklama'>yazı</hover>
+#   Yer tutucular: <oyuncu>, <sebep>, <sure> ... (her mesajda kullanılabilenler aşağıda geçenlerdir)
+#   <onek> = aşağıdaki "onek" mesajı. Yeni satır: \n
+#   Metin olarak "<" yazmak için önüne \\ koyun: "/sustur \\<oyuncu>"
+#   Eski &c / {oyuncu} yazımı da okunur ve otomatik çevrilir.
 # ---------------------------------------------------------------------
 mesajlar:
-  onek: "&8[&cCeza&8] &r"
+  onek: "<dark_gray>[<red>Ceza<dark_gray>] <reset>"
 
-  yetki-yok: "{onek}&cBunu yapmak için yetkin yok."
-  oyuncu-bulunamadi: "{onek}&c'{girdi}' adında bir oyuncu bulunamadı."
-  sebep-bulunamadi: "{onek}&c'{girdi}' diye bir sebep yok. Sebepleri görmek için: &f/sustur"
-  sebep-yetki-yok: "{onek}&c'{sebep}' sebebini kullanmak için yetkin yok."
-  gecersiz-sure: "{onek}&c'{girdi}' geçerli bir süre değil. Örnek: 10dk, 2sa, 1g, 1sa30dk, sinirsiz"
-  limit-asildi: "{onek}&cRütben en fazla &f{limit} &csusturma atabilir."
-  muaf: "{onek}&c{oyuncu} susturulamaz."
-  zaten-susturulmus: "{onek}&c{oyuncu} zaten susturulmuş, yeni ceza uygulanmadı. &7Kalan: &f{kalan} &8({sebep}, {yetkili})"
-  susturulmamis: "{onek}&c{oyuncu} şu an susturulmuş değil."
-  veritabani-hatasi: "{onek}&cVeritabanı hatası oluştu, konsolu kontrol edin."
+  yetki-yok: "<onek><red>Bunu yapmak için yetkin yok."
+  oyuncu-bulunamadi: "<onek><red>'<girdi>' adında bir oyuncu bulunamadı."
+  sebep-bulunamadi: "<onek><red>'<girdi>' diye bir sebep yok. Sebepleri görmek için: <white>/sustur"
+  sebep-yetki-yok: "<onek><red>'<sebep>' sebebini kullanmak için yetkin yok."
+  gecersiz-sure: "<onek><red>'<girdi>' geçerli bir süre değil. Örnek: 10dk, 2sa, 1g, 1sa30dk, sinirsiz"
+  limit-asildi: "<onek><red>Rütben en fazla <white><limit> <red>susturma atabilir."
+  muaf: "<onek><red><oyuncu> susturulamaz."
+  zaten-susturulmus: "<onek><red><oyuncu> zaten susturulmuş, yeni ceza uygulanmadı. <gray>Kalan: <white><kalan> <dark_gray>(<sebep>, <yetkili>)"
+  susturulmamis: "<onek><red><oyuncu> şu an susturulmuş değil."
+  veritabani-hatasi: "<onek><red>Veritabanı hatası oluştu, konsolu kontrol edin."
 
-  kullanim-sustur: "{onek}&7Kullanım: &f/sustur <oyuncu> <sebep> [not]"
-  kullanim-msustur: "{onek}&7Kullanım: &f/msustur <oyuncu> <süre> [sebep]  &8(örn: 30dk, 2sa, 1g, sinirsiz)"
-  kullanim-kaldir: "{onek}&7Kullanım: &f/susturkaldir <oyuncu> [not]"
-  kullanim-gecmis: "{onek}&7Kullanım: &f/cezagecmisi <oyuncu> [sayfa]"
-  kullanim-uyar: "{onek}&7Kullanım: &f/uyar <oyuncu> <sebep> [not]"
-  kullanim-uyarikaldir: "{onek}&7Kullanım: &f/uyarikaldir <oyuncu> [sebep]"
+  kullanim-sustur: "<onek><gray>Kullanım: <white>/sustur \\<oyuncu> \\<sebep> [not]"
+  kullanim-msustur: "<onek><gray>Kullanım: <white>/msustur \\<oyuncu> \\<süre> [sebep]  <dark_gray>(örn: 30dk, 2sa, 1g, sinirsiz)"
+  kullanim-kaldir: "<onek><gray>Kullanım: <white>/susturkaldir \\<oyuncu> [not]"
+  kullanim-gecmis: "<onek><gray>Kullanım: <white>/cezagecmisi \\<oyuncu> [sayfa]"
+  kullanim-uyar: "<onek><gray>Kullanım: <white>/uyar \\<oyuncu> \\<sebep> [not]"
+  kullanim-uyarikaldir: "<onek><gray>Kullanım: <white>/uyarikaldir \\<oyuncu> [sebep]"
 
-  sebep-listesi-baslik: "&6&l{kategori}"
-  sebep-listesi-satir: " &e{anahtar} &8» &f{sebep} &7({sure}{uyari}, tekrar: {tekrar})"
+  sebep-listesi-baslik: "<gold><bold><kategori>"
+  sebep-listesi-satir: " <yellow><anahtar> <dark_gray>» <white><sebep> <gray>(<sure><uyari>, tekrar: <tekrar>)"
   sebep-listesi-uyari: ", önce uyarı"
 
-  uyari-listesi-baslik: "&6&lUyarı sebepleri"
-  uyari-listesi-satir: " &e{anahtar} &8» &f{sebep} &7({esik}. uyarıda mute: {mute})"
-  uyari-listesi-satir-mutesiz: " &e{anahtar} &8» &f{sebep} &7(yalnızca uyarı)"
-  uyari-sebep-bulunamadi: "{onek}&c'{girdi}' diye bir uyarı sebebi yok. Sebepleri görmek için: &f/uyar"
+  uyari-listesi-baslik: "<gold><bold>Uyarı sebepleri"
+  uyari-listesi-satir: " <yellow><anahtar> <dark_gray>» <white><sebep> <gray>(<esik>. uyarıda mute: <mute>)"
+  uyari-listesi-satir-mutesiz: " <yellow><anahtar> <dark_gray>» <white><sebep> <gray>(yalnızca uyarı)"
+  uyari-sebep-bulunamadi: "<onek><red>'<girdi>' diye bir uyarı sebebi yok. Sebepleri görmek için: <white>/uyar"
 
   # Yetkiliye giden sonuçlar
-  sustur-yetkili: "{onek}&f{oyuncu} &7susturuldu: &c{sure} &8(&7{sebep}&8)\n&8» &7Temel süre: &f{temel} &8| &7Hafızadaki ihlal: &f{ayni} &7aynı, &f{farkli} &7farklı sebep"
-  sustur-sona-eklendi: "{onek}&7Oyuncu zaten susturulmuştu, yeni ceza mevcut cezanın sonuna eklendi. Toplam kalan: &f{kalan}"
-  msustur-yetkili: "{onek}&f{oyuncu} &7susturuldu: &c{sure} &8(&7{sebep}&8)"
-  uyari-yetkili: "{onek}&f{oyuncu} &7oyuncusuna &e{sebep} &7uyarısı verildi. Devam ederse &c{sure} &7susturulacak."
-  kaldir-yetkili: "{onek}&f{oyuncu} &7oyuncusunun susturması kaldırıldı."
-  yeni-oyuncu-uyari: "&8» &7Yeni oyuncu koruması: oyuncu {sure} oynamadığı için bu sefer yalnızca uyarıldı."
-  uyar-yetkili: "{onek}&f{oyuncu} &7uyarıldı: &e{sebep} &8({sayi}/{esik})"
-  uyar-cevrimdisi: "&8» &7Oyuncu çevrimdışı, uyarıyı sunucuya girince görecek."
-  uyar-otomatik-mute-yetkili: "{onek}&f{oyuncu} &7aynı sebepten &c{esik}. &7kez uyarıldı (&e{uyari}&7) ve otomatik susturuldu: &c{sure} &8({sebep})"
-  islem-bekleme: "{onek}&c{oyuncu} {gecen} saniye önce &f{yetkili} &ctarafından işlem gördü, ikinci işlem uygulanmadı. &7({kalan} sn sonra tekrar işlem yapılabilir)"
-  uyari-kaldir-yetkili: "{onek}&f{oyuncu} &7oyuncusunun &f{sayi} &7uyarısı kaldırıldı."
-  uyari-yok: "{onek}&7{oyuncu} oyuncusunun sayılan bir uyarısı yok."
-  otomatik-mute-notu: "Otomatik: {esik}. uyarı ({sebep})"
+  sustur-yetkili: "<onek><white><oyuncu> <gray>susturuldu: <red><sure> <dark_gray>(<gray><sebep><dark_gray>)\n<dark_gray>» <gray>Temel süre: <white><temel> <dark_gray>| <gray>Hafızadaki ihlal: <white><ayni> <gray>aynı, <white><farkli> <gray>farklı sebep"
+  sustur-sona-eklendi: "<onek><gray>Oyuncu zaten susturulmuştu, yeni ceza mevcut cezanın sonuna eklendi. Toplam kalan: <white><kalan>"
+  msustur-yetkili: "<onek><white><oyuncu> <gray>susturuldu: <red><sure> <dark_gray>(<gray><sebep><dark_gray>)"
+  uyari-yetkili: "<onek><white><oyuncu> <gray>oyuncusuna <yellow><sebep> <gray>uyarısı verildi. Devam ederse <red><sure> <gray>susturulacak."
+  kaldir-yetkili: "<onek><white><oyuncu> <gray>oyuncusunun susturması kaldırıldı."
+  yeni-oyuncu-uyari: "<dark_gray>» <gray>Yeni oyuncu koruması: oyuncu <sure> oynamadığı için bu sefer yalnızca uyarıldı."
+  uyar-yetkili: "<onek><white><oyuncu> <gray>uyarıldı: <yellow><sebep> <dark_gray>(<sayi>/<esik>)"
+  uyar-cevrimdisi: "<dark_gray>» <gray>Oyuncu çevrimdışı, uyarıyı sunucuya girince görecek."
+  uyar-otomatik-mute-yetkili: "<onek><white><oyuncu> <gray>aynı sebepten <red><esik>. <gray>kez uyarıldı (<yellow><uyari><gray>) ve otomatik susturuldu: <red><sure> <dark_gray>(<sebep>)"
+  islem-bekleme: "<onek><red><oyuncu> <gecen> saniye önce <white><yetkili> <red>tarafından işlem gördü, ikinci işlem uygulanmadı. <gray>(<kalan> sn sonra tekrar işlem yapılabilir)"
+  uyari-kaldir-yetkili: "<onek><white><oyuncu> <gray>oyuncusunun <white><sayi> <gray>uyarısı kaldırıldı."
+  uyari-yok: "<onek><gray><oyuncu> oyuncusunun sayılan bir uyarısı yok."
+  otomatik-mute-notu: "Otomatik: <esik>. uyarı (<sebep>)"
 
   # Oyuncuya giden mesajlar
-  susturuldun: "{onek}&cSusturuldun! &7Sebep: &f{sebep} &8| &7Süre: &f{sure} &8| &7Yetkili: &f{yetkili}"
-  uyarildin: "{onek}&e⚠ &f{sebep} &7nedeniyle uyarıldın. Devam edersen susturulacaksın."
-  uyari-aciklama: "&8» &f{mesaj}"
-  uyarildin-detay: "{onek}&e⚠ &f{yetkili} &7seni uyardı: &e{sebep} &8({sayi}/{esik})\n&8» &f{mesaj}\n&8» {sonraki}"
-  uyari-sonraki-mute: "&cBu sebepten bir kez daha uyarılırsan &f{sure} &csusturulacaksın."
-  uyari-kalan: "&7Bu sebepten &f{kalan} &7uyarı daha alırsan susturulacaksın."
-  uyari-sinir-doldu: "{onek}&cAynı sebepten ({sebep}) {esik}. kez uyarıldın ve otomatik olarak susturuldun."
-  uyari-giriste-baslik: "{onek}&eSen yokken &f{sayi} &euyarı aldın:"
-  uyari-giriste-satir: " &8» &e{sebep} &7({yetkili}, {tarih}) &f{mesaj}"
-  susturman-kaldirildi: "{onek}&aSusturman kaldırıldı."
-  susturulmussun: "{onek}&cSusturulmuşsun! &7Kalan: &f{kalan} &8| &7Sebep: &f{sebep}"
-  komut-engellendi: "{onek}&cSusturulmuşken bu komutu kullanamazsın. &7Kalan: &f{kalan}"
+  susturuldun: "<onek><red>Susturuldun! <gray>Sebep: <white><sebep> <dark_gray>| <gray>Süre: <white><sure> <dark_gray>| <gray>Yetkili: <white><yetkili>"
+  uyarildin: "<onek><yellow>⚠ <white><sebep> <gray>nedeniyle uyarıldın. Devam edersen susturulacaksın."
+  uyari-aciklama: "<dark_gray>» <white><mesaj>"
+  uyarildin-detay: "<onek><yellow>⚠ <white><yetkili> <gray>seni uyardı: <yellow><sebep> <dark_gray>(<sayi>/<esik>)\n<dark_gray>» <white><mesaj>\n<dark_gray>» <sonraki>"
+  uyari-sonraki-mute: "<red>Bu sebepten bir kez daha uyarılırsan <white><sure> <red>susturulacaksın."
+  uyari-kalan: "<gray>Bu sebepten <white><kalan> <gray>uyarı daha alırsan susturulacaksın."
+  uyari-sinir-doldu: "<onek><red>Aynı sebepten (<sebep>) <esik>. kez uyarıldın ve otomatik olarak susturuldun."
+  uyari-giriste-baslik: "<onek><yellow>Sen yokken <white><sayi> <yellow>uyarı aldın:"
+  uyari-giriste-satir: " <dark_gray>» <yellow><sebep> <gray>(<yetkili>, <tarih>) <white><mesaj>"
+  susturman-kaldirildi: "<onek><green>Susturman kaldırıldı."
+  susturulmussun: "<onek><red>Susturulmuşsun! <gray>Kalan: <white><kalan> <dark_gray>| <gray>Sebep: <white><sebep>"
+  komut-engellendi: "<onek><red>Susturulmuşken bu komutu kullanamazsın. <gray>Kalan: <white><kalan>"
 
   # Yetkili bildirimleri (diyojenmute.bildirim izni olanlar + konsol)
-  bildirim-sustur: "&8[&cMute&8] &f{yetkili} &7» &f{oyuncu} &8| &c{sure} &8| &7{sebep}"
-  bildirim-uyari: "&8[&eUyarı&8] &f{yetkili} &7» &f{oyuncu} &8| &7{sebep}"
-  bildirim-kaldir: "&8[&aUnmute&8] &f{yetkili} &7» &f{oyuncu}"
-  bildirim-uyar: "&8[&eUyarı&8] &f{yetkili} &7» &f{oyuncu} &8| &7{sebep} &8({sayi}/{esik})"
-  bildirim-uyari-kaldir: "&8[&aUyarı Kaldırıldı&8] &f{yetkili} &7» &f{oyuncu} &8({sayi})"
+  bildirim-sustur: "<dark_gray>[<red>Mute<dark_gray>] <white><yetkili> <gray>» <white><oyuncu> <dark_gray>| <red><sure> <dark_gray>| <gray><sebep>"
+  bildirim-uyari: "<dark_gray>[<yellow>Uyarı<dark_gray>] <white><yetkili> <gray>» <white><oyuncu> <dark_gray>| <gray><sebep>"
+  bildirim-kaldir: "<dark_gray>[<green>Unmute<dark_gray>] <white><yetkili> <gray>» <white><oyuncu>"
+  bildirim-uyar: "<dark_gray>[<yellow>Uyarı<dark_gray>] <white><yetkili> <gray>» <white><oyuncu> <dark_gray>| <gray><sebep> <dark_gray>(<sayi>/<esik>)"
+  bildirim-uyari-kaldir: "<dark_gray>[<green>Uyarı Kaldırıldı<dark_gray>] <white><yetkili> <gray>» <white><oyuncu> <dark_gray>(<sayi>)"
   # herkese-duyur: true ise tüm oyunculara
-  duyuru-sustur: "{onek}&f{oyuncu} &7susturuldu. &8(&7{sebep}&8)"
+  duyuru-sustur: "<onek><white><oyuncu> <gray>susturuldu. <dark_gray>(<gray><sebep><dark_gray>)"
 
   # /cezagecmisi
-  gecmis-baslik: "&6&l{oyuncu} &7ceza geçmişi &8({toplam} kayıt, sayfa {sayfa}/{sayfalar})"
-  gecmis-satir: " &8#{id} &7{tarih} &f{tur} &e{sebep} &7{sure} &8» &7{yetkili} {durum}"
-  gecmis-bos: "{onek}&7{oyuncu} için kayıt yok."
-  gecmis-hafiza: " &7Hafıza &8» &f{kategori}: &e{sayi} &7ihlal"
-  gecmis-uyari-hafiza: " &7Uyarı &8» &f{sebep}: &e{sayi}/{esik}"
+  gecmis-baslik: "<gold><bold><oyuncu> <reset><gray>ceza geçmişi <dark_gray>(<toplam> kayıt, sayfa <sayfa>/<sayfalar>)"
+  gecmis-satir: " <dark_gray>#<id> <gray><tarih> <white><tur> <yellow><sebep> <gray><sure> <dark_gray>» <gray><yetkili> <durum>"
+  gecmis-bos: "<onek><gray><oyuncu> için kayıt yok."
+  gecmis-hafiza: " <gray>Hafıza <dark_gray>» <white><kategori>: <yellow><sayi> <gray>ihlal"
+  gecmis-uyari-hafiza: " <gray>Uyarı <dark_gray>» <white><sebep>: <yellow><sayi>/<esik>"
   tur-sebepli: "Mute"
   tur-manuel: "M-Mute"
   tur-uyari: "Uyarı"
-  durum-aktif: "&c[AKTİF]"
-  durum-kaldirildi: "&8[kaldıran: {kaldiran}]"
+  durum-aktif: "<red>[AKTİF]"
+  durum-kaldirildi: "<dark_gray>[kaldıran: <kaldiran>]"
   durum-bitti: ""
 
   # /cezasistemi (admin)
-  admin-yardim: "&6&lCeza Sistemi &7- Admin komutları\n&e/cezasistemi yenile\n&e/cezasistemi kategori ekle <anahtar> <isim...>\n&e/cezasistemi kategori ayarla <anahtar> <isim|unutma-suresi|farkli-sebep-etkisi> <değer>\n&e/cezasistemi kategori sil <anahtar>\n&e/cezasistemi sebep ekle <kategori> <anahtar> <süre> <isim...>\n&e/cezasistemi sebep ayarla <anahtar> <isim|sure|tekrar|maksimum|once-uyari|yetki|takma-adlar|kategori> <değer>\n&e/cezasistemi sebep sil <anahtar>\n&e/cezasistemi uyari ekle <anahtar> <mute-sebebi|yok> <isim...>\n&e/cezasistemi uyari ayarla <anahtar> <isim|mute-sebebi|mute-icin-uyari|mesaj|takma-adlar|yetki> <değer>\n&e/cezasistemi uyari sil <anahtar>\n&e/cezasistemi kayitsil <id>"
-  yenilendi: "{onek}&aAyarlar yenilendi. &7({kategori} kategori, {sebep} sebep, {uyari} uyarı sebebi)"
-  yenileme-hatasi: "{onek}&cAyarlar yüklenirken sorun çıktı, konsolu kontrol edin."
-  kategori-eklendi: "{onek}&a'{anahtar}' kategorisi eklendi."
-  kategori-var: "{onek}&c'{anahtar}' kategorisi zaten var."
-  kategori-yok: "{onek}&c'{anahtar}' diye bir kategori yok."
-  kategori-dolu: "{onek}&cKategoride hâlâ sebep var. Önce sebepleri silin veya taşıyın."
-  kategori-silindi: "{onek}&a'{anahtar}' kategorisi silindi."
-  sebep-eklendi: "{onek}&a'{anahtar}' sebebi '{kategori}' kategorisine eklendi: {sure}"
-  sebep-var: "{onek}&c'{anahtar}' adı zaten bir sebep veya takma ad olarak kullanılıyor."
-  sebep-silindi: "{onek}&a'{anahtar}' sebebi silindi. (Eski kayıtlar geçmişte kalır.)"
-  ayar-guncellendi: "{onek}&a{hedef} &7» &f{alan} &7= &f{deger}"
-  gecersiz-alan: "{onek}&cGeçersiz alan: {alan}. Geçerli: {gecerli}"
-  gecersiz-deger: "{onek}&c'{deger}' bu alan için geçerli değil."
-  gecersiz-anahtar: "{onek}&cAnahtar yalnızca harf, rakam ve tire içerebilir."
-  uyari-eklendi: "{onek}&a'{anahtar}' uyarı sebebi eklendi. &7({durum})"
-  uyari-durum-mute: "{esik}. uyarıda mute: {mute}"
+  admin-yardim: "<gold><bold>Ceza Sistemi <reset><gray>- Admin komutları\n<yellow>/cezasistemi yenile\n<yellow>/cezasistemi kategori ekle \\<anahtar> \\<isim...>\n<yellow>/cezasistemi kategori ayarla \\<anahtar> \\<isim|unutma-suresi|farkli-sebep-etkisi> \\<değer>\n<yellow>/cezasistemi kategori sil \\<anahtar>\n<yellow>/cezasistemi sebep ekle \\<kategori> \\<anahtar> \\<süre> \\<isim...>\n<yellow>/cezasistemi sebep ayarla \\<anahtar> \\<isim|sure|tekrar|maksimum|once-uyari|yetki|takma-adlar|kategori> \\<değer>\n<yellow>/cezasistemi sebep sil \\<anahtar>\n<yellow>/cezasistemi uyari ekle \\<anahtar> \\<mute-sebebi|yok> \\<isim...>\n<yellow>/cezasistemi uyari ayarla \\<anahtar> \\<isim|mute-sebebi|mute-icin-uyari|mesaj|takma-adlar|yetki> \\<değer>\n<yellow>/cezasistemi uyari sil \\<anahtar>\n<yellow>/cezasistemi kayitsil \\<id>"
+  yenilendi: "<onek><green>Ayarlar yenilendi. <gray>(<kategori> kategori, <sebep> sebep, <uyari> uyarı sebebi)"
+  yenileme-hatasi: "<onek><red>Ayarlar yüklenirken sorun çıktı, konsolu kontrol edin."
+  kategori-eklendi: "<onek><green>'<anahtar>' kategorisi eklendi."
+  kategori-var: "<onek><red>'<anahtar>' kategorisi zaten var."
+  kategori-yok: "<onek><red>'<anahtar>' diye bir kategori yok."
+  kategori-dolu: "<onek><red>Kategoride hâlâ sebep var. Önce sebepleri silin veya taşıyın."
+  kategori-silindi: "<onek><green>'<anahtar>' kategorisi silindi."
+  sebep-eklendi: "<onek><green>'<anahtar>' sebebi '<kategori>' kategorisine eklendi: <sure>"
+  sebep-var: "<onek><red>'<anahtar>' adı zaten bir sebep veya takma ad olarak kullanılıyor."
+  sebep-silindi: "<onek><green>'<anahtar>' sebebi silindi. (Eski kayıtlar geçmişte kalır.)"
+  ayar-guncellendi: "<onek><green><hedef> <gray>» <white><alan> <gray>= <white><deger>"
+  gecersiz-alan: "<onek><red>Geçersiz alan: <alan>. Geçerli: <gecerli>"
+  gecersiz-deger: "<onek><red>'<deger>' bu alan için geçerli değil."
+  gecersiz-anahtar: "<onek><red>Anahtar yalnızca harf, rakam ve tire içerebilir."
+  uyari-eklendi: "<onek><green>'<anahtar>' uyarı sebebi eklendi. <gray>(<durum>)"
+  uyari-durum-mute: "<esik>. uyarıda mute: <mute>"
   uyari-durum-mutesiz: "yalnızca uyarı"
-  uyari-var: "{onek}&c'{anahtar}' adı zaten bir uyarı sebebi veya takma ad olarak kullanılıyor."
-  uyari-silindi: "{onek}&a'{anahtar}' uyarı sebebi silindi. (Eski uyarılar geçmişte kalır.)"
-  mute-sebebi-yok: "{onek}&c'{girdi}' diye bir mute sebebi yok. (\"yok\" yazarak mute'suz uyarı yapabilirsiniz.)"
-  kayit-silindi: "{onek}&a#{id} numaralı kayıt silindi ({oyuncu})."
-  kayit-yok: "{onek}&c#{id} numaralı kayıt bulunamadı."
+  uyari-var: "<onek><red>'<anahtar>' adı zaten bir uyarı sebebi veya takma ad olarak kullanılıyor."
+  uyari-silindi: "<onek><green>'<anahtar>' uyarı sebebi silindi. (Eski uyarılar geçmişte kalır.)"
+  mute-sebebi-yok: "<onek><red>'<girdi>' diye bir mute sebebi yok. (\"yok\" yazarak mute'suz uyarı yapabilirsiniz.)"
+  kayit-silindi: "<onek><green>#<id> numaralı kayıt silindi (<oyuncu>)."
+  kayit-yok: "<onek><red>#<id> numaralı kayıt bulunamadı."

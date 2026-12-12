@@ -1,4 +1,4 @@
-# DiyojenMute 1.2.0
+# DiyojenMute 1.3.0
 
 Paper ve Folia **1.21.11** için sebep ve kategori tabanlı susturma ve uyarı sistemi. Ceza tekrarlandıkça süre artar, oyuncu bir süre ceza almazsa geçmişi yavaş yavaş silinir. Uyarılar oyuncunun ekranında gösterilir, aynı sebepten sınır dolunca otomatik susturma uygulanır.
 
@@ -6,7 +6,7 @@ Paper ve Folia **1.21.11** için sebep ve kategori tabanlı susturma ve uyarı s
 
 > **İndirme:** Derlenmiş jar dosyası [Releases](../../releases/latest) sayfasındadır.
 
-1. `DiyojenMute-1.2.0.jar` dosyasını `plugins/` klasörüne koyun ve sunucuyu başlatın.
+1. `DiyojenMute-1.3.0.jar` dosyasını `plugins/` klasörüne koyun ve sunucuyu başlatın.
 2. `plugins/DiyojenMute/` içinde üç ayar dosyası oluşur:
    - `config.yml`: genel ayarlar, uyarı sistemi ayarları, `/msustur` rütbe sınırları, mesajlar ve veritabanı
    - `sebepler.yml`: ceza kategorileri ve sebepler (sunucunun mevcut ceza tablosu hazır yüklüdür)
@@ -14,6 +14,18 @@ Paper ve Folia **1.21.11** için sebep ve kategori tabanlı susturma ve uyarı s
 3. İzinleri rütbelere verin (aşağıdaki tablo). Değişikliklerden sonra `/cezasistemi yenile` yazın.
 
 Ek bir eklenti gerekmez. Paper'ın içinde gelen SQLite kullanılır. Birden fazla sunucu aynı geçmişi paylaşacaksa `config.yml` dosyasında MySQL seçilebilir.
+
+## MiniMessage biçimlendirmesi
+
+`config.yml` içindeki sohbet mesajları ve ekran başlıkları MiniMessage kullanır. `<onek>` ayarlanan öneki, `<oyuncu>` ise ilgili oyuncunun adını ekler. Eski ayar dosyalarındaki `&c`, `&#ff0000` ve `{oyuncu}` yazımları okunurken otomatik çevrilir.
+
+```yaml
+mesajlar:
+  onek: "<gradient:red:gold>[Ceza]</gradient> "
+  kullanim-sustur: "<onek><gray>Kullanım: <white>/sustur \\<oyuncu> \\<sebep> [not]"
+```
+
+Çift tırnaklı YAML metninde gerçek bir `<` karakteri göstermek için `\\<` yazın. YAML bu diziyi MiniMessage'a `\<` olarak iletir.
 
 ## Komutlar
 
@@ -199,17 +211,33 @@ Spam (x3) ve Tartışma (x2) dışındaki tekrar oranları ve maksimumlar mevcut
 - **Folia:** `folia-supported: true`. Bukkit'in genel zamanlayıcısı hiç kullanılmaz; uyarı ekranı (başlık ve ses) oyuncunun kendi zamanlayıcısıyla (Folia'nın EntityScheduler'ı) gönderilir. Veritabanı işleri tek bir arka plan iş parçacığında sırayla yapılır. Çevrimiçi oyuncuların geçmişi bellekte tutulduğu için sohbet kontrolü veritabanına gitmez. Susturmanın bitişi ayrıca bir görev gerektirmez, her mesajda zamana bakılır.
 - **Çevrimdışı oyuncu** da susturulabilir (sunucuya en az bir kez girmiş olmalı).
 - **Hata toleransı:** `sebepler.yml` içindeki hatalı bir satır konsola uyarı yazar ve yalnızca o sebep atlanır. Diğer sebepler çalışmaya devam eder.
-- Kaynak kodu `src/` klasöründedir (`mvn package` ile derlenir). Dosyalar:
-  `Settings` (ayar okuma), `PenaltyCalculator` (süre ve uyarı sayımı), `Punisher` (ceza/uyarı akışı, otomatik mute, ekran), `MuteService` (veri ve önbellek), `Storage` (SQLite/MySQL), `MuteCommands` (komutlar), `AdminCommand` (`/cezasistemi`), `ChatGuard` (sohbet engeli, girişte uyarılar).
+- **`MONITOR` önceliği.** `ChatGuard` bu önceliği giriş öncesi ve çıkış olaylarında kullanır. Giriş sonucunu okuyup yalnızca izin verilen oyuncuların ceza kayıtlarını yükler. Çıkışta oyuncunun önbelleğini temizler. Her iki dinleyici de olay nesnesine dokunmadan çalışır.
+
+### Paket yapısı ve derleme
+
+Giriş sınıfı `tr.com.diyojennw.mute.DiyojenMute` ve alt paketleri `src/main/java/tr/com/diyojennw/mute/` dizinindedir.
+
+| Paket | Sorumluluk |
+|---|---|
+| `command` | Susturma, uyarı ve yönetim komutları |
+| `config` | Ayarlar, MiniMessage mesajları ve ekran ayarları |
+| `listener` | Sohbet, komut, giriş ve çıkış olayları |
+| `model` | Ceza, sebep, kategori ve tekrar kuralları |
+| `service` | Süre hesabı, ceza akışı ve işlem kilidi |
+| `storage` | SQLite/MySQL ve oyuncu önbelleği |
+| `util` | Süre ve metin yardımcıları |
+
+Java 21 ile `mvn package` komutu `target/DiyojenMute-1.3.0.jar` dosyasını üretir. `src/main/resources/` altındaki dört YAML dosyası JAR'a eklenir.
+
 ## Testler
 
 ### Otomatik testler
 
-`test/` klasöründe **257 otomatik test** var. Sonuç: **257/257 geçti** (ayrıntı: `test/test-raporu.md`).
+**261 otomatik testin tamamı geçti.** Testler `test/java/tr/com/diyojennw/mute/` altında, sonuçlar [test raporunda](test/test-raporu.md) yer alır.
 
 | Bölüm | Test | Kapsam |
 |---|---|---|
-| 1–6. Temel mantık | 88 | Süre/metin, tekrar kuralı, ayar okuma, süre hesabı, SQLite, veri servisi |
+| 1–6. Temel mantık | 92 | Süre/metin, tekrar kuralı, ayar okuma, MiniMessage, süre hesabı, SQLite, veri servisi |
 | 7–12. Mute komutları | 82 | Açılış, `/sustur`, `/msustur`, `/susturkaldir`, `/cezagecmisi`, sohbet engeli, `/cezasistemi` |
 | 13. Uyarı ayarları | 7 | `uyarilar.yml`, ekran ayarları, hatalı bağlantılar |
 | 14. `/uyar` | 16 | Mesajlar, ekran ve ses, Folia zamanlayıcısı, 30 sn kilit, aynı anda 10 yetkili |
@@ -236,11 +264,12 @@ Doğrulananlar:
 
 Denenmeyen: Folia sunucusu (eklenti Folia kurallarına göre yazıldı ama Folia'da çalıştırılmadı) ve MySQL bağlantısı.
 
-Çalıştırmak için Java 21 ve sqlite-jdbc jar'ı gerekir:
+Testleri Java 21 ve Bash ile proje kökünden çalıştırın. Bağımlılık JAR'larını tek bir dizinde toplayıp dizinin mutlak yolunu verin.
 
+```bash
+bash test/testleri-calistir.sh /yol/jar-klasoru
 ```
-cd test
-./testleri-calistir.sh /yol/sqlite-jdbc-3.49.1.0.jar
-```
+
+Gerekli JAR'lar `sqlite-jdbc` 3.49.1.0, Adventure 4.26.1 (`adventure-api`, `adventure-key`, `adventure-text-minimessage`, `adventure-text-serializer-plain`, `adventure-text-serializer-commons`), `examination-api` ve `examination-string` 1.3.0 ile `option` 1.1.0. Paper 1.21.11 ilk çalıştırmada bu dosyaları `libraries/` altına indirir.
 
 Testler sunucu gerektirmez. `test/fakes/` klasöründeki Paper sınıflarının test sürümleriyle eklenti gerçekten açılır ve komutlar, sohbet olayları ve SQLite veritabanı üzerinden uçtan uca çalıştırılır. Bu testler gerçek Paper/Folia sunucusundaki denemenin yerini tutmaz, ama mantık ve akış hatalarını sunucuya gelmeden yakalar. Testlerin bulduğu bir hata (kalan sürenin "1 saat 59 dakika" diye aşağı yuvarlanması) düzeltildi.
