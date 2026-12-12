@@ -235,7 +235,7 @@ public final class AdminCommand extends BaseCommand {
         y.set(path + ".mute-icin-uyari", 2);
         y.set(path + ".mesaj", "");
         Component state = mute.equals("yok") ? s.msg("uyari-durum-mutesiz")
-                : s.msg("uyari-durum-mute", "esik", 2, "mute", s.findReasonByKey((String) mute).name());
+                : s.msg("uyari-durum-mute", "esik", 2, "mute", s.configText(s.findReasonByKey((String) mute).name()));
         return Result.ok(s.msg("uyari-eklendi", "anahtar", key, "durum", state));
     }
 
@@ -273,7 +273,9 @@ public final class AdminCommand extends BaseCommand {
     private static Result store(YamlConfiguration y, String path, String key, String field, String raw, Object stored, Settings s) {
         if (stored == INVALID) return Result.fail(s.msg("gecersiz-deger", "deger", raw));
         y.set(path + "." + field, stored);
-        return Result.ok(s.msg("ayar-guncellendi", "hedef", key, "alan", field, "deger", stored == null ? "yok" : stored));
+        Object display = stored == null ? "yok" : stored;
+        if ("isim".equals(field) || "mesaj".equals(field)) display = s.configText((String) display);
+        return Result.ok(s.msg("ayar-guncellendi", "hedef", key, "alan", field, "deger", display));
     }
 
     private static Result invalidField(String field, List<String> valid, Settings s) {

@@ -3,6 +3,7 @@
 # =====================================================================
 #  Bu dosyayı elle düzenleyip "/cezasistemi yenile" yazabilir ya da oyun
 #  içinden "/cezasistemi uyari ekle|ayarla|sil" komutlarını kullanabilirsiniz.
+#  isim ve mesaj alanlarında MiniMessage kullanılabilir.
 #
 #  Uyarı nasıl işler?
 #   - Yetkili "/uyar <oyuncu> <sebep>" yazınca oyuncunun ekranında uyarı çıkar.

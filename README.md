@@ -1,4 +1,4 @@
-# DiyojenMute 1.3.0
+# DiyojenMute 1.3.1
 
 Paper ve Folia **1.21.11** için sebep ve kategori tabanlı susturma ve uyarı sistemi. Ceza tekrarlandıkça süre artar, oyuncu bir süre ceza almazsa geçmişi yavaş yavaş silinir. Uyarılar oyuncunun ekranında gösterilir, aynı sebepten sınır dolunca otomatik susturma uygulanır.
 
@@ -6,7 +6,7 @@ Paper ve Folia **1.21.11** için sebep ve kategori tabanlı susturma ve uyarı s
 
 > **İndirme:** Derlenmiş jar dosyası [Releases](../../releases/latest) sayfasındadır.
 
-1. `DiyojenMute-1.3.0.jar` dosyasını `plugins/` klasörüne koyun ve sunucuyu başlatın.
+1. `DiyojenMute-1.3.1.jar` dosyasını `plugins/` klasörüne koyun ve sunucuyu başlatın.
 2. `plugins/DiyojenMute/` içinde üç ayar dosyası oluşur:
    - `config.yml`: genel ayarlar, uyarı sistemi ayarları, `/msustur` rütbe sınırları, mesajlar ve veritabanı
    - `sebepler.yml`: ceza kategorileri ve sebepler (sunucunun mevcut ceza tablosu hazır yüklüdür)
@@ -26,6 +26,8 @@ mesajlar:
 ```
 
 Çift tırnaklı YAML metninde gerçek bir `<` karakteri göstermek için `\\<` yazın. YAML bu diziyi MiniMessage'a `\<` olarak iletir.
+
+`sebepler.yml` içindeki kategori ve sebep `isim` alanları ile `uyarilar.yml` içindeki `isim` ve `mesaj` alanları da MiniMessage kullanabilir. Örneğin `isim: "<red>Küfür"` oyunda kırmızı görünür ve komutta `küfür` olarak aranabilir. `mesaj: "<bold>Kurallara uy."` uyarı açıklamasını kalın gösterir. Oyuncu adları ve ceza komutlarına yazılan notlar düz metin olarak gösterilir.
 
 ## Komutlar
 
@@ -227,13 +229,13 @@ Giriş sınıfı `tr.com.diyojennw.mute.DiyojenMute` ve alt paketleri `src/main/
 | `storage` | SQLite/MySQL ve oyuncu önbelleği |
 | `util` | Süre ve metin yardımcıları |
 
-Java 21 ile `mvn package` komutu `target/DiyojenMute-1.3.0.jar` dosyasını üretir. `src/main/resources/` altındaki dört YAML dosyası JAR'a eklenir.
+Java 21 ile `mvn package` komutu `target/DiyojenMute-1.3.1.jar` dosyasını üretir. `src/main/resources/` altındaki dört YAML dosyası JAR'a eklenir.
 
 ## Testler
 
 ### Otomatik testler
 
-**261 otomatik testin tamamı geçti.** Testler `test/java/tr/com/diyojennw/mute/` altında, sonuçlar [test raporunda](test/test-raporu.md) yer alır.
+**266 otomatik testin tamamı geçti.** Testler `test/java/tr/com/diyojennw/mute/` altında, sonuçlar [test raporunda](test/test-raporu.md) yer alır.
 
 | Bölüm | Test | Kapsam |
 |---|---|---|
@@ -247,6 +249,7 @@ Java 21 ile `mvn package` komutu `target/DiyojenMute-1.3.0.jar` dosyasını üre
 | 18. `/cezasistemi uyari` | 12 | Ekleme, ayarlama, silme, bağlı mute sebebinin silinmesi |
 | 19. Veritabanı geçişi | 3 | 1.0.0 veritabanının 1.1.0'a sorunsuz yükseltilmesi |
 | 20. Bir suça tek ceza | 16 | Susturulmuş oyuncuya ceza/uyarı yok, işlem kilidi, aynı anda 10 yetkili (kilit açık ve kapalı), çevrimdışı oyuncu, kilidin geri verilmesi |
+| 21. Config metinleri | 5 | Renk ve biçim, düz metin notlar, sebep arama ve tamamlama, veritabanı ve günlük |
 
 ### Gerçek sunucu denemesi
 

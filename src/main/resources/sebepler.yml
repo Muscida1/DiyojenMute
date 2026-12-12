@@ -4,6 +4,7 @@
 #  Bu dosyayı elle düzenleyip "/cezasistemi yenile" yazabilir ya da oyun
 #  içinden "/cezasistemi kategori ..." ve "/cezasistemi sebep ..." komutlarını
 #  kullanabilirsiniz. İkisi de aynı dosyayı değiştirir.
+#  Kategori ve sebep isim alanlarında MiniMessage kullanılabilir.
 #
 #  SÜRE YAZIMI  : 30sn, 10dk, 2sa, 3g, 1hf   (birleşik: 1sa30dk)   |   sinirsiz
 #

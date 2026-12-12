@@ -13,7 +13,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.*;
 
 import java.util.Locale;
-import java.util.Optional;
 
 /** Susturulmuş oyuncunun sohbetini ve özel mesaj komutlarını engeller; girişte bekleyen uyarıları gösterir, önbelleği yönetir. */
 @SuppressWarnings("deprecation") // AsyncPlayerChatEvent: eski sohbet eklentilerinden önce engelleyebilmek için dinleniyor
@@ -47,7 +46,7 @@ public final class ChatGuard implements Listener {
         long now = System.currentTimeMillis();
         if (s.notifyOnJoin) {
             plugin.service().activeMute(player.getUniqueId(), now).ifPresent(mute ->
-                    Settings.send(player, s.msg("susturulmussun", "kalan", remaining(mute, now), "sebep", mute.reasonName())));
+                    Settings.send(player, s.msg("susturulmussun", "kalan", remaining(mute, now), "sebep", s.punishmentReason(mute))));
         }
         plugin.punisher().showUnseenWarnings(player, s); // çevrimdışıyken alınan uyarılar
     }
@@ -83,10 +82,11 @@ public final class ChatGuard implements Listener {
 
     private void blockIfMuted(Player player, Cancellable event, String messageKey) {
         long now = System.currentTimeMillis();
-        Optional<Punishment> mute = plugin.service().activeMute(player.getUniqueId(), now);
-        if (mute.isEmpty()) return;
+        Punishment mute = plugin.service().activeMute(player.getUniqueId(), now).orElse(null);
+        if (mute == null) return;
         event.setCancelled(true);
-        Settings.send(player, plugin.settings().msg(messageKey, "kalan", remaining(mute.get(), now), "sebep", mute.get().reasonName()));
+        Settings s = plugin.settings();
+        Settings.send(player, s.msg(messageKey, "kalan", remaining(mute, now), "sebep", s.punishmentReason(mute)));
     }
 
     public static String remaining(Punishment mute, long now) {

@@ -49,8 +49,14 @@ public abstract class BaseCommand implements CommandExecutor, TabCompleter {
     public final List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission(permission(command.getName()))) return List.of();
         String typed = Text.fold(args.length == 0 ? "" : args[args.length - 1]);
-        return suggestions(sender, command.getName(), args, plugin.settings()).stream()
-                .filter(option -> Text.fold(option).startsWith(typed)).toList();
+        Settings s = plugin.settings();
+        String name = command.getName();
+        return suggestions(sender, name, args, s).stream()
+                .filter(option -> Text.fold(option).startsWith(typed) || matchesDisplayName(name, args, s, option, typed)).toList();
+    }
+
+    protected boolean matchesDisplayName(String command, String[] args, Settings s, String key, String prefix) {
+        return false;
     }
 
     // ===================== Ortak yardımcılar =====================

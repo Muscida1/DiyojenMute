@@ -138,7 +138,7 @@ public final class Settings {
                 errors.add(path + ": '" + key + "' adı başka bir uyarı sebebiyle çakışıyor, atlandı");
                 continue;
             }
-            for (String name : concat(key, reason.name(), reason.aliases())) {
+            for (String name : concat(key, Messages.plain(configText(reason.name())), reason.aliases())) {
                 WarnReason existing = warnLookup.putIfAbsent(Text.compact(name), reason);
                 if (existing != null && existing != reason) errors.add(path + ": '" + name + "' adı '" + existing.key() + "' uyarısında da kullanılıyor");
             }
@@ -209,7 +209,7 @@ public final class Settings {
             return null;
         }
         register(key, reason, path, errors);
-        register(reason.name(), reason, path, errors);
+        register(Messages.plain(configText(reason.name())), reason, path, errors);
         for (String alias : reason.aliases()) register(alias, reason, path, errors);
         return reason;
     }
@@ -310,6 +310,30 @@ public final class Settings {
     /** Config'ten gelen herhangi bir MiniMessage metnini (ör. ekran başlığı) işler. */
     public Component render(String template, Object... placeholders) {
         return messages.render(template, placeholders);
+    }
+
+    public Component configText(String text) {
+        return Messages.configText(text);
+    }
+
+    /** Kayıttaki adı korur. Aynı ad hâlâ ayarlarda varsa biçimini ayarlardan alır. */
+    public Object punishmentReason(Punishment punishment) {
+        String saved = punishment.reasonName();
+        if (punishment.type() == Punishment.Type.MANUEL) return saved;
+
+        String configured;
+        if (punishment.isWarnCommand()) {
+            WarnReason warning = warnReasons.get(punishment.reasonKey());
+            configured = warning == null ? null : warning.name();
+        } else {
+            Reason reason = findReasonByKey(punishment.reasonKey());
+            configured = reason == null ? null : reason.name();
+        }
+        if (configured == null) return saved;
+
+        Component name = configText(configured);
+        // 1.3.0 kayıtları biçim etiketlerini de saklamış olabilir.
+        return saved.equals(configured) || saved.equals(Messages.plain(name)) ? name : saved;
     }
 
     /** Mesajı gönderir. Boş mesaj (ör. config'te "" bırakılmış) gönderilmez. */

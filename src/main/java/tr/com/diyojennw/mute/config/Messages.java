@@ -60,7 +60,7 @@ public final class Messages {
     public Component render(String template, Object... placeholders) {
         List<TagResolver> resolvers = new ArrayList<>();
         String prefix = config.getString("mesajlar.onek");
-        resolvers.add(Placeholder.component("onek", MINI.deserialize(toMiniMessage(prefix == null ? "" : prefix))));
+        resolvers.add(Placeholder.component("onek", configText(prefix)));
         for (int i = 0; i + 1 < placeholders.length; i += 2) {
             String name = String.valueOf(placeholders[i]);
             Object value = placeholders[i + 1];
@@ -74,6 +74,11 @@ public final class Messages {
     /** Konsol günlüğü ve veritabanı için düz metin. */
     public static String plain(Component component) {
         return PlainTextComponentSerializer.plainText().serialize(component);
+    }
+
+    /** Ayar dosyasındaki bir metni, içine başka yer tutucular eklemeden işler. */
+    public static Component configText(String text) {
+        return MINI.deserialize(toMiniMessage(text));
     }
 
     /** Eski yazımı ({@code &c}, {@code &#ff0000}, {@code {oyuncu}}) MiniMessage'a çevirir; MiniMessage metnine dokunmaz. */

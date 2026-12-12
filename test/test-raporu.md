@@ -1,8 +1,8 @@
 # DiyojenMute test raporu
 
-Tarih: 12.12.2026 17:23
+Tarih: 12.12.2026 17:39
 
-Sonuç: **261 test, 261 geçti, 0 başarısız**
+Sonuç: **266 test, 266 geçti, 0 başarısız**
 
 ## 1. Süre ve metin işleme (Text)
 
@@ -364,3 +364,13 @@ Sonuç: **261 test, 261 geçti, 0 başarısız**
 | T259 | /uyarikaldir kilidi kaldırır | ✅ |
 | T260 | Kilit oyuncuya özeldir: başka oyuncuya hemen işlem yapılabilir | ✅ |
 | T261 | Ayar: islem-bekleme-suresi 'yok' kapatır, '2dk' değiştirir; aktif-susturmada 'uzat' okunur | ✅ |
+
+## 21. Config metinlerinde MiniMessage
+
+| No | Test | Sonuç |
+|---|---|---|
+| T262 | Sebep ve kategori adları sohbette biçimli görünür | ✅ |
+| T263 | Uyarı açıklaması sohbet ve ekran başlığında kalın görünür | ✅ |
+| T264 | Yetkilinin notu ve manuel susturma sebebi aynen görünür | ✅ |
+| T265 | Biçimli sebep adları düz metinle bulunur ve tamamlanır | ✅ |
+| T266 | Veritabanı ve günlükte config sebep adları düz metindir | ✅ |

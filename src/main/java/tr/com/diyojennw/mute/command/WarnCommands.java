@@ -2,10 +2,12 @@ package tr.com.diyojennw.mute.command;
 
 import tr.com.diyojennw.mute.service.Punisher.Target;
 import tr.com.diyojennw.mute.DiyojenMute;
+import tr.com.diyojennw.mute.config.Messages;
 import tr.com.diyojennw.mute.config.Settings;
 import tr.com.diyojennw.mute.model.Punishment;
 import tr.com.diyojennw.mute.model.Reason;
 import tr.com.diyojennw.mute.model.WarnReason;
+import tr.com.diyojennw.mute.util.Text;
 import tr.com.diyojennw.mute.service.ActionLock;
 import tr.com.diyojennw.mute.service.PenaltyCalculator;
 import tr.com.diyojennw.mute.service.Punisher;
@@ -43,6 +45,13 @@ public final class WarnCommands extends BaseCommand {
                 .map(WarnReason::key).toList();
     }
 
+    @Override
+    protected boolean matchesDisplayName(String command, String[] args, Settings s, String key, String prefix) {
+        if (args.length != 2) return false;
+        WarnReason reason = s.warnReasons.get(key);
+        return Text.fold(Messages.plain(s.configText(reason.name()))).startsWith(prefix);
+    }
+
     // ===================== /uyar <oyuncu> <sebep> [not] =====================
 
     private void warn(CommandSender sender, String[] args, Settings s) {
@@ -60,7 +69,7 @@ public final class WarnCommands extends BaseCommand {
             return;
         }
         if (reason.permission() != null && !sender.hasPermission(reason.permission())) {
-            Settings.send(sender, s.msg("sebep-yetki-yok", "sebep", reason.name()));
+            Settings.send(sender, s.msg("sebep-yetki-yok", "sebep", s.configText(reason.name())));
             return;
         }
         ActionLock.Holder lock = plugin.actionLock().claim(sender, target, s);
@@ -78,8 +87,8 @@ public final class WarnCommands extends BaseCommand {
             if (w.permission() != null && !sender.hasPermission(w.permission())) continue;
             Reason mute = w.mutes() ? s.findReasonByKey(w.muteReasonKey()) : null;
             Settings.send(sender, mute == null
-                    ? s.msg("uyari-listesi-satir-mutesiz", "anahtar", w.key(), "sebep", w.name())
-                    : s.msg("uyari-listesi-satir", "anahtar", w.key(), "sebep", w.name(), "esik", w.threshold(), "mute", mute.name()));
+                    ? s.msg("uyari-listesi-satir-mutesiz", "anahtar", w.key(), "sebep", s.configText(w.name()))
+                    : s.msg("uyari-listesi-satir", "anahtar", w.key(), "sebep", s.configText(w.name()), "esik", w.threshold(), "mute", s.configText(mute.name())));
         }
     }
 

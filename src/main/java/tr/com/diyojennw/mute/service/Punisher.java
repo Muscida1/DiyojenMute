@@ -77,18 +77,19 @@ public final class Punisher {
 
         if (!d.warnOnly()) return applyMute(sender, target, reason, d, note, history, now, s, null);
         // Önce uyarı adımı ("once-uyari" sebepleri veya yeni oyuncu koruması)
+        Component reasonName = s.configText(reason.name());
         service().save(new Punishment(0, target.uuid(), target.name(), Type.UYARI, reason.key(), reason.categoryKey(),
-                reason.name(), sender.getName(), note, now, now, null, 0, target.online() != null));
-        Settings.send(sender, s.msg("uyari-yetkili", "oyuncu", target.name(), "sebep", reason.name(), "sure", Text.formatDuration(d.duration())));
+                Messages.plain(reasonName), sender.getName(), note, now, now, null, 0, target.online() != null));
+        Settings.send(sender, s.msg("uyari-yetkili", "oyuncu", target.name(), "sebep", reasonName, "sure", Text.formatDuration(d.duration())));
         if (newPlayer) Settings.send(sender, s.msg("yeni-oyuncu-uyari", "sure", Text.formatDuration(s.newPlayerPlaytime)));
         if (target.online() == null) Settings.send(sender, s.msg("uyar-cevrimdisi"));
-        notifyStaff(s, s.msg("bildirim-uyari", "yetkili", sender.getName(), "oyuncu", target.name(), "sebep", reason.name()), sender);
+        notifyStaff(s, s.msg("bildirim-uyari", "yetkili", sender.getName(), "oyuncu", target.name(), "sebep", reasonName), sender);
         if (target.online() != null) {
             WarnReason linked = s.warnLinkedTo(reason.key()); // varsa aynı konudaki uyarının açıklaması gösterilir
-            String message = linked == null ? "" : linked.message();
-            Settings.send(target.online(), s.msg("uyarildin", "sebep", reason.name(), "yetkili", sender.getName()));
-            if (!message.isBlank()) Settings.send(target.online(), s.msg("uyari-aciklama", "mesaj", message));
-            showScreen(target.online(), s.warnScreen, 0, "sebep", reason.name(), "yetkili", sender.getName(), "mesaj", message, "sayi", 1, "esik", "-");
+            Component message = linked == null ? Component.empty() : s.configText(linked.message());
+            Settings.send(target.online(), s.msg("uyarildin", "sebep", reasonName, "yetkili", sender.getName()));
+            if (!Messages.plain(message).isBlank()) Settings.send(target.online(), s.msg("uyari-aciklama", "mesaj", message));
+            showScreen(target.online(), s.warnScreen, 0, "sebep", reasonName, "yetkili", sender.getName(), "mesaj", message, "sayi", 1, "esik", "-");
         }
         return true;
     }
@@ -114,17 +115,18 @@ public final class Punisher {
         int count = PenaltyCalculator.activeWarnings(history, w, s, now).size() + 1;
         boolean online = target.online() != null;
         String threshold = w.mutes() ? String.valueOf(w.threshold()) : "-";
+        Component reasonName = s.configText(w.name());
 
         service().save(new Punishment(0, target.uuid(), target.name(), Type.UYARI, w.key(), Punishment.WARN_CATEGORY,
-                w.name(), sender.getName(), note, now, now, null, 0, online));
-        notifyStaff(s, s.msg("bildirim-uyar", "yetkili", sender.getName(), "oyuncu", target.name(), "sebep", w.name(), "sayi", count, "esik", threshold), sender);
+                Messages.plain(reasonName), sender.getName(), note, now, now, null, 0, online));
+        notifyStaff(s, s.msg("bildirim-uyar", "yetkili", sender.getName(), "oyuncu", target.name(), "sebep", reasonName, "sayi", count, "esik", threshold), sender);
 
         Reason mute = w.mutes() ? s.findReasonByKey(w.muteReasonKey()) : null;
         if (mute != null && count >= w.threshold()) {
             // Sınır doldu → bağlı mute sebebi uygulanır (süre mute sisteminin tekrar kurallarıyla hesaplanır)
             Decision d = PenaltyCalculator.decide(history, mute, s, now, false);
-            String autoNote = Messages.plain(s.msg("otomatik-mute-notu", "esik", w.threshold(), "sebep", w.name()));
-            if (online) Settings.send(target.online(), s.msg("uyari-sinir-doldu", "esik", w.threshold(), "sebep", w.name()));
+            String autoNote = Messages.plain(s.msg("otomatik-mute-notu", "esik", w.threshold(), "sebep", reasonName));
+            if (online) Settings.send(target.online(), s.msg("uyari-sinir-doldu", "esik", w.threshold(), "sebep", reasonName));
             applyMute(sender, target, mute, d, autoNote, history, now, s, w);
             return true; // uyarı kaydedildi (mute "engelle" modunda reddedilmiş olsa bile)
         }
@@ -136,14 +138,15 @@ public final class Punisher {
                     ? s.msg("uyari-sonraki-mute", "sure", Text.formatDuration(PenaltyCalculator.decide(history, mute, s, now, false).duration()))
                     : s.msg("uyari-kalan", "kalan", left);
         }
-        Settings.send(sender, s.msg("uyar-yetkili", "oyuncu", target.name(), "sebep", w.name(), "sayi", count, "esik", threshold));
+        Settings.send(sender, s.msg("uyar-yetkili", "oyuncu", target.name(), "sebep", reasonName, "sayi", count, "esik", threshold));
         if (!online) {
             Settings.send(sender, s.msg("uyar-cevrimdisi"));
             return true;
         }
-        Settings.send(target.online(), s.msg("uyarildin-detay", "yetkili", sender.getName(), "sebep", w.name(), "mesaj", w.message(),
+        Component message = s.configText(w.message());
+        Settings.send(target.online(), s.msg("uyarildin-detay", "yetkili", sender.getName(), "sebep", reasonName, "mesaj", message,
                 "sayi", count, "esik", threshold, "sonraki", next));
-        showScreen(target.online(), s.warnScreen, 0, "sebep", w.name(), "yetkili", sender.getName(), "mesaj", w.message(), "sayi", count, "esik", threshold);
+        showScreen(target.online(), s.warnScreen, 0, "sebep", reasonName, "yetkili", sender.getName(), "mesaj", message, "sayi", count, "esik", threshold);
         return true;
     }
 
@@ -177,21 +180,22 @@ public final class Punisher {
         Long start = startTime(sender, target, history, now, s);
         if (start == null) return false;
         long end = d.permanent() ? Text.PERMANENT : start + d.duration();
+        Component reasonName = s.configText(reason.name());
         service().save(new Punishment(0, target.uuid(), target.name(), Type.SEBEPLI, reason.key(), reason.categoryKey(),
-                reason.name(), sender.getName(), note, start, end, null, 0, true));
+                Messages.plain(reasonName), sender.getName(), note, start, end, null, 0, true));
 
         String duration = Text.formatDuration(d.duration());
         if (fromWarning == null) {
-            Settings.send(sender, s.msg("sustur-yetkili", "oyuncu", target.name(), "sure", duration, "sebep", reason.name(),
+            Settings.send(sender, s.msg("sustur-yetkili", "oyuncu", target.name(), "sure", duration, "sebep", reasonName,
                     "temel", Text.formatDuration(d.baseDuration()), "ayni", d.sameCount(), "farkli", d.otherCount()));
         } else {
             Settings.send(sender, s.msg("uyar-otomatik-mute-yetkili", "oyuncu", target.name(), "esik", fromWarning.threshold(),
-                    "uyari", fromWarning.name(), "sebep", reason.name(), "sure", duration));
+                    "uyari", s.configText(fromWarning.name()), "sebep", reasonName, "sure", duration));
         }
         if (start > now) Settings.send(sender, s.msg("sustur-sona-eklendi", "kalan", d.permanent() ? duration : Text.formatDuration(end - now)));
-        announceMute(s, sender, target, duration, reason.name());
+        announceMute(s, sender, target, duration, reasonName);
         if (fromWarning != null && target.online() != null) {
-            showScreen(target.online(), s.muteScreen, 0, "sebep", reason.name(), "sure", duration, "yetkili", sender.getName());
+            showScreen(target.online(), s.muteScreen, 0, "sebep", reasonName, "sure", duration, "yetkili", sender.getName());
         }
         return true;
     }
@@ -205,7 +209,7 @@ public final class Punisher {
         Optional<Punishment> active = MuteService.activeMute(history, now);
         if (active.isEmpty()) return false;
         Settings.send(sender, s.msg("zaten-susturulmus", "oyuncu", target.name(), "kalan", ChatGuard.remaining(active.get(), now),
-                "yetkili", active.get().staff(), "sebep", active.get().reasonName()));
+                "yetkili", active.get().staff(), "sebep", s.punishmentReason(active.get())));
         return true;
     }
 
@@ -215,13 +219,13 @@ public final class Punisher {
         if (active.isEmpty()) return now;
         if (s.activeMuteMode == Settings.ActiveMuteMode.ENGELLE || active.get().permanent()) {
             Settings.send(sender, s.msg("zaten-susturulmus", "oyuncu", target.name(), "kalan", ChatGuard.remaining(active.get(), now),
-                    "yetkili", active.get().staff(), "sebep", active.get().reasonName()));
+                    "yetkili", active.get().staff(), "sebep", s.punishmentReason(active.get())));
             return null;
         }
         return active.get().end();
     }
 
-    public void announceMute(Settings s, CommandSender sender, Target target, String duration, String reasonName) {
+    private void announceMute(Settings s, CommandSender sender, Target target, String duration, Object reasonName) {
         Settings.send(target.online(), s.msg("susturuldun", "sebep", reasonName, "sure", duration, "yetkili", sender.getName()));
         notifyStaff(s, s.msg("bildirim-sustur", "yetkili", sender.getName(), "oyuncu", target.name(), "sure", duration, "sebep", reasonName), sender);
         if (s.broadcast) {
@@ -268,7 +272,10 @@ public final class Punisher {
     /** Yer tutucularda boş olmayan bir <mesaj> var mı? (yoksa alt başlık "Sebep - " diye boş kalmasın) */
     private static boolean hasMessage(Object... placeholders) {
         for (int i = 0; i + 1 < placeholders.length; i += 2) {
-            if ("mesaj".equals(placeholders[i])) return !String.valueOf(placeholders[i + 1]).isBlank();
+            if ("mesaj".equals(placeholders[i])) {
+                Object message = placeholders[i + 1];
+                return !(message instanceof Component component ? Messages.plain(component) : String.valueOf(message)).isBlank();
+            }
         }
         return true; // mesaj kullanmayan ekranlar (mute ekranı) normal alt başlığı kullanır
     }
@@ -282,11 +289,11 @@ public final class Punisher {
         SimpleDateFormat dates = new SimpleDateFormat(s.dateFormat);
         Settings.send(player, s.msg("uyari-giriste-baslik", "sayi", unseen.size()));
         for (Punishment p : unseen) {
-            Settings.send(player, s.msg("uyari-giriste-satir", "sebep", p.reasonName(), "yetkili", p.staff(),
+            Settings.send(player, s.msg("uyari-giriste-satir", "sebep", s.punishmentReason(p), "yetkili", p.staff(),
                     "tarih", dates.format(new Date(p.start())), "mesaj", messageOf(p, s)));
         }
         Punishment latest = unseen.get(unseen.size() - 1);
-        showScreen(player, s.warnScreen, 40, "sebep", latest.reasonName(), "yetkili", latest.staff(),
+        showScreen(player, s.warnScreen, 40, "sebep", s.punishmentReason(latest), "yetkili", latest.staff(),
                 "mesaj", messageOf(latest, s), "sayi", unseen.size(), "esik", "-");
         service().run(() -> {
             for (Punishment p : unseen) service().markSeen(p);
@@ -295,8 +302,8 @@ public final class Punisher {
     }
 
     /** Uyarı kaydının açıklaması: /uyar ise kendi sebebinin, /sustur adımı ise bağlı uyarı sebebinin mesajı. */
-    private static String messageOf(Punishment warning, Settings s) {
+    private static Component messageOf(Punishment warning, Settings s) {
         WarnReason w = warning.isWarnCommand() ? s.warnReasons.get(warning.reasonKey()) : s.warnLinkedTo(warning.reasonKey());
-        return w == null ? "" : w.message();
+        return w == null ? Component.empty() : s.configText(w.message());
     }
 }

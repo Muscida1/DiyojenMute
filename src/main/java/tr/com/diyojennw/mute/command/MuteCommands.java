@@ -3,6 +3,7 @@ package tr.com.diyojennw.mute.command;
 import tr.com.diyojennw.mute.service.Punisher.Target;
 import tr.com.diyojennw.mute.model.Punishment.Type;
 import tr.com.diyojennw.mute.DiyojenMute;
+import tr.com.diyojennw.mute.config.Messages;
 import tr.com.diyojennw.mute.config.Settings;
 import tr.com.diyojennw.mute.model.Category;
 import tr.com.diyojennw.mute.model.Punishment;
@@ -62,6 +63,13 @@ public final class MuteCommands extends BaseCommand {
         };
     }
 
+    @Override
+    protected boolean matchesDisplayName(String command, String[] args, Settings s, String key, String prefix) {
+        if (!command.equals("sustur") || args.length != 2) return false;
+        Reason reason = s.findReasonByKey(key);
+        return Text.fold(Messages.plain(s.configText(reason.name()))).startsWith(prefix);
+    }
+
     // ===================== /sustur <oyuncu> <sebep> [not] =====================
 
     private void mute(CommandSender sender, String[] args, Settings s) {
@@ -79,7 +87,7 @@ public final class MuteCommands extends BaseCommand {
             return;
         }
         if (reason.permission() != null && !sender.hasPermission(reason.permission())) {
-            Settings.send(sender, s.msg("sebep-yetki-yok", "sebep", reason.name()));
+            Settings.send(sender, s.msg("sebep-yetki-yok", "sebep", s.configText(reason.name())));
             return;
         }
         ActionLock.Holder lock = plugin.actionLock().claim(sender, target, s);
@@ -95,9 +103,9 @@ public final class MuteCommands extends BaseCommand {
             List<Reason> usable = c.reasons().values().stream()
                     .filter(r -> r.permission() == null || sender.hasPermission(r.permission())).toList();
             if (usable.isEmpty()) continue;
-            Settings.send(sender, s.msg("sebep-listesi-baslik", "kategori", c.name()));
+            Settings.send(sender, s.msg("sebep-listesi-baslik", "kategori", s.configText(c.name())));
             for (Reason r : usable) {
-                Settings.send(sender, s.msg("sebep-listesi-satir", "anahtar", r.key(), "sebep", r.name(), "sure", Text.formatDuration(r.duration()),
+                Settings.send(sender, s.msg("sebep-listesi-satir", "anahtar", r.key(), "sebep", s.configText(r.name()), "sure", Text.formatDuration(r.duration()),
                         "tekrar", r.repeat().describe(), "uyari", r.warnFirst() ? s.msg("sebep-listesi-uyari") : ""));
             }
         }
@@ -187,16 +195,16 @@ public final class MuteCommands extends BaseCommand {
                         : p.isActiveMute(now) ? s.msg("durum-aktif") : s.msg("durum-bitti");
                 String duration = p.type() == Type.UYARI ? "" : p.permanent() ? Text.formatDuration(Text.PERMANENT) : Text.formatDuration(p.end() - p.start());
                 Settings.send(sender, s.msg("gecmis-satir", "id", p.id(), "tarih", dates.format(new Date(p.start())), "tur", type,
-                        "sebep", p.reasonName(), "sure", duration, "yetkili", p.staff(), "durum", status, "not", p.note()));
+                        "sebep", s.punishmentReason(p), "sure", duration, "yetkili", p.staff(), "durum", status, "not", p.note()));
             }
             // Süre hesabını etkileyen özet: kategori hafızası ve uyarı sayaçları
             for (Category c : s.categories.values()) {
                 int count = PenaltyCalculator.remembered(all, c, s, now).size();
-                if (count > 0) Settings.send(sender, s.msg("gecmis-hafiza", "kategori", c.name(), "sayi", count));
+                if (count > 0) Settings.send(sender, s.msg("gecmis-hafiza", "kategori", s.configText(c.name()), "sayi", count));
             }
             for (WarnReason w : s.warnReasons.values()) {
                 int count = PenaltyCalculator.activeWarnings(all, w, s, now).size();
-                if (count > 0) Settings.send(sender, s.msg("gecmis-uyari-hafiza", "sebep", w.name(), "sayi", count, "esik", w.mutes() ? w.threshold() : "-"));
+                if (count > 0) Settings.send(sender, s.msg("gecmis-uyari-hafiza", "sebep", s.configText(w.name()), "sayi", count, "esik", w.mutes() ? w.threshold() : "-"));
             }
         });
     }
