@@ -61,7 +61,7 @@ public final class Settings {
         this.mutedMessageCooldown = readCooldown(config, "genel.susturulmus-mesaj-bekleme", "3sn", 3_000, errors);
         this.countRemoved = config.getBoolean("genel.kaldirilan-ceza-sayilsin", true);
         this.notifyOnJoin = config.getBoolean("genel.giriste-bildir", true);
-        this.broadcast = config.getBoolean("genel.herkese-duyur", false);
+        this.broadcast = config.getBoolean("genel.herkese-duyur", true);
         this.historyPageSize = Math.max(1, (int) config.getLong("genel.gecmis-sayfa-boyutu", 8));
         this.dateFormat = config.getString("genel.tarih-formati", "dd.MM.yyyy HH:mm");
         for (String cmd : config.getStringList("genel.engellenen-komutlar")) blockedCommands.add(cmd.toLowerCase(Locale.ROOT));

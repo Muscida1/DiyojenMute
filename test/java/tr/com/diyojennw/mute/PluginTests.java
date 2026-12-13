@@ -259,16 +259,44 @@ final class PluginTests {
             cmd(rehber, "sustur", "Ali", "din");
             contains(rehber.take(), "Ali susturuldu: Sınırsız");
         });
-        test("herkese-duyur: true → oyunculara duyuru gider", () -> {
+        test("Duyuruyu izleyici alır; susturulan oyuncu ve yetkili kendi mesajlarını alır", () -> {
             fresh(c -> put(c, "genel.herkese-duyur", true), null);
             cmd(rehber, "sustur", "Ali", "hakaret");
             contains(izleyici.take(), "Ali susturuldu. (Hakaret)");
-            notContains(asistan.take(), "Ali susturuldu. (Hakaret)"); // yetkili zaten bildirim alıyor
+            assertMuteFrame(ali, "Rehber", "Hakaret", "2 saat");
+            List<String> staffMessages = asistan.take();
+            contains(staffMessages, "[Mute] Rehber » Ali | 2 saat | Hakaret");
+            notContains(staffMessages, "Ali susturuldu. (Hakaret)");
         });
-        test("herkese-duyur: false (varsayılan) → oyuncular görmez", () -> {
-            fresh();
+        test("herkese-duyur: false → kimse genel duyuru almaz", () -> {
+            fresh(c -> put(c, "genel.herkese-duyur", false), null);
             cmd(rehber, "sustur", "Ali", "hakaret");
             eq(izleyici.take(), List.of());
+            for (TestPlayer player : List.of(ali, rehber, asistan, admin)) {
+                notContains(player.take(), "Ali susturuldu. (Hakaret)");
+            }
+        });
+        test("Ayar yoksa susturma duyurusu varsayılan olarak açıktır", () -> {
+            Map<String, Object> config = TestData.config();
+            ((Map<?, ?>) config.get("genel")).remove("herkese-duyur");
+            Settings settings = Settings.load(new YamlConfiguration(config),
+                    new YamlConfiguration(TestData.reasons()), new YamlConfiguration(TestData.warns()),
+                    java.util.logging.Logger.getAnonymousLogger());
+            yes(settings.broadcast, "eksik ayarda duyuru kapalı");
+        });
+        test("/msustur duyurusunda yetkili adı doldurulur", () -> {
+            fresh(c -> put(c, "mesajlar.duyuru-sustur", "<yetkili>, <oyuncu> oyuncusunu susturdu."), null);
+            cmd(asistan, "msustur", "Ali", "30dk", "İstek");
+            eq(izleyici.take(), List.of("Asistan, Ali oyuncusunu susturdu."));
+            assertMuteFrame(ali, "Asistan", "İstek", "30 dakika");
+        });
+        test("Uyarı sınırından gelen otomatik mute duyurulur", () -> {
+            fresh(NO_LOCK, null);
+            cmd(rehber, "uyar", "Ali", "kufur");
+            eq(izleyici.take(), List.of());
+            cmd(rehber, "uyar", "Ali", "kufur");
+            contains(izleyici.take(), "Ali susturuldu. (Küfür)");
+            notContains(ali.take(), "Ali susturuldu. (Küfür)");
         });
         test("Konsoldan /sustur çalışır", () -> {
             fresh();

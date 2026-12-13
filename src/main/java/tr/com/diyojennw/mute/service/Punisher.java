@@ -229,9 +229,12 @@ public final class Punisher {
         Settings.send(target.online(), s.msg("susturuldun", "sebep", reasonName, "sure", duration, "yetkili", sender.getName()));
         notifyStaff(s, s.msg("bildirim-sustur", "yetkili", sender.getName(), "oyuncu", target.name(), "sure", duration, "sebep", reasonName), sender);
         if (s.broadcast) {
-            Component text = s.msg("duyuru-sustur", "oyuncu", target.name(), "sure", duration, "sebep", reasonName);
+            Component text = s.msg("duyuru-sustur", "oyuncu", target.name(), "sure", duration,
+                    "sebep", reasonName, "yetkili", sender.getName());
             for (Player p : Bukkit.getOnlinePlayers()) {
-                if (!p.hasPermission(PERM_NOTIFY)) Settings.send(p, text);
+                if (!p.getUniqueId().equals(target.uuid()) && !p.hasPermission(PERM_NOTIFY)) {
+                    Settings.send(p, text);
+                }
             }
         }
     }

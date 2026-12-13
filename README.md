@@ -1,4 +1,4 @@
-# DiyojenMute 1.3.2
+# DiyojenMute 1.3.3
 
 Paper ve Folia **1.21.11** için sebep ve kategori tabanlı susturma ve uyarı sistemi. Ceza tekrarlandıkça süre artar, oyuncu bir süre ceza almazsa geçmişi yavaş yavaş silinir. Uyarılar oyuncunun ekranında gösterilir, aynı sebepten sınır dolunca otomatik susturma uygulanır.
 
@@ -6,7 +6,7 @@ Paper ve Folia **1.21.11** için sebep ve kategori tabanlı susturma ve uyarı s
 
 > **İndirme:** Derlenmiş jar dosyası [Releases](../../releases/latest) sayfasındadır.
 
-1. `DiyojenMute-1.3.2.jar` dosyasını `plugins/` klasörüne koyun ve sunucuyu başlatın.
+1. `DiyojenMute-1.3.3.jar` dosyasını `plugins/` klasörüne koyun ve sunucuyu başlatın.
 2. `plugins/DiyojenMute/` içinde üç ayar dosyası oluşur:
    - `config.yml`: genel ayarlar, uyarı sistemi ayarları, `/msustur` rütbe sınırları, mesajlar ve veritabanı
    - `sebepler.yml`: ceza kategorileri ve sebepler (sunucunun mevcut ceza tablosu hazır yüklüdür)
@@ -201,6 +201,12 @@ Kalan Süre: 60 saniye
 - `config.yml > engellenen-komutlar` listesindeki komutları (`msg`, `r`, `tell`, `mail` …) kullanamaz.
 - Yazmaya çalışınca ve sunucuya girince kalan süreyi görür.
 
+### Sohbet duyurusu
+
+`genel.herkese-duyur` varsayılan olarak `true` değerindedir. `/sustur`, `/msustur` ve uyarıdan gelen otomatik susturmalar sohbette duyurulur. Susturulan oyuncu kendi çerçeveli mesajını, bildirim izni olan yetkililer ise yetkili bildirimini alır. Genel duyuruyu kapatmak için `genel.herkese-duyur: false` ayarlanabilir.
+
+`mesajlar.duyuru-sustur` şablonunda `<oyuncu>`, `<sebep>`, `<sure>` ve `<yetkili>` kullanılabilir.
+
 ## Varsayılan ceza tablosu (sebepler.yml)
 
 | Kategori | Sebep (komutta) | Süre | Tekrar | Maksimum |
@@ -242,13 +248,13 @@ Giriş sınıfı `tr.com.diyojennw.mute.DiyojenMute` ve alt paketleri `src/main/
 | `storage` | SQLite/MySQL ve oyuncu önbelleği |
 | `util` | Süre ve metin yardımcıları |
 
-Java 21 ile `mvn package` komutu `target/DiyojenMute-1.3.2.jar` dosyasını üretir. `src/main/resources/` altındaki dört YAML dosyası JAR'a eklenir.
+Java 21 ile `mvn package` komutu `target/DiyojenMute-1.3.3.jar` dosyasını üretir. `src/main/resources/` altındaki dört YAML dosyası JAR'a eklenir.
 
 ## Testler
 
 ### Otomatik testler
 
-**268 otomatik testin tamamı geçti.** Testler `test/java/tr/com/diyojennw/mute/` altında, sonuçlar [test raporunda](test/test-raporu.md) yer alır.
+**271 otomatik testin tamamı geçti.** Testler `test/java/tr/com/diyojennw/mute/` altında, sonuçlar [test raporunda](test/test-raporu.md) yer alır.
 
 | Bölüm | Test | Kapsam |
 |---|---|---|

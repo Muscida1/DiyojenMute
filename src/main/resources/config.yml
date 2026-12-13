@@ -46,8 +46,8 @@ genel:
   # Engellenen sohbet ve komut mesajları arasındaki oyuncu başına bekleme; yok = kapalı.
   susturulmus-mesaj-bekleme: 3sn
 
-  # Susturmalar tüm oyunculara duyurulsun mu? (Yetkili bildirimleri bundan bağımsızdır.)
-  herkese-duyur: false
+  # Biri susturulunca tüm sohbete duyurulur; böylece oyuncular cezanın verildiğini görür.
+  herkese-duyur: true
 
   # Susturulmuş oyuncunun kullanamayacağı komutlar (başında / olmadan, küçük harf).
   engellenen-komutlar: [msg, tell, w, whisper, r, reply, m, pm, me, mail, t, dm, message, emsg, etell, ew, er, ereply]
@@ -192,7 +192,8 @@ mesajlar:
   bildirim-kaldir: "<dark_gray>[<green>Unmute<dark_gray>] <white><yetkili> <gray>» <white><oyuncu>"
   bildirim-uyar: "<dark_gray>[<yellow>Uyarı<dark_gray>] <white><yetkili> <gray>» <white><oyuncu> <dark_gray>| <gray><sebep> <dark_gray>(<sayi>/<esik>)"
   bildirim-uyari-kaldir: "<dark_gray>[<green>Uyarı Kaldırıldı<dark_gray>] <white><yetkili> <gray>» <white><oyuncu> <dark_gray>(<sayi>)"
-  # herkese-duyur: true ise tüm oyunculara
+  # herkese-duyur: true ise susturulan oyuncu ve bildirim yetkilileri dışındaki oyunculara.
+  # Yer tutucular: <oyuncu> <sebep> <sure> <yetkili>
   duyuru-sustur: "<onek><white><oyuncu> <gray>susturuldu. <dark_gray>(<gray><sebep><dark_gray>)"
 
   # /cezagecmisi
