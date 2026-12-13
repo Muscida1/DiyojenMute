@@ -1,8 +1,8 @@
 # DiyojenMute test raporu
 
-Tarih: 12.12.2026 17:39
+Tarih: 13.12.2026 15:58
 
-Sonuç: **266 test, 266 geçti, 0 başarısız**
+Sonuç: **268 test, 268 geçti, 0 başarısız**
 
 ## 1. Süre ve metin işleme (Text)
 
@@ -196,181 +196,183 @@ Sonuç: **266 test, 266 geçti, 0 başarısız**
 | No | Test | Sonuç |
 |---|---|---|
 | T138 | Susturulmamış oyuncu konuşabilir | ✅ |
-| T139 | Susturulmuş oyuncu yazamaz, kalan süreyi görür | ✅ |
-| T140 | Eski sohbet olayı da engellenir (EssentialsChat/LPC uyumu) | ✅ |
-| T141 | Özel mesaj komutları engellenir: /msg, /r, /MSG, /essentials:msg | ✅ |
-| T142 | Diğer komutlar serbest: /spawn, /msustur'a benzeyen /msgtoggle | ✅ |
-| T143 | Susturulmamış oyuncunun /msg kullanımı serbest | ✅ |
-| T144 | Süresi dolmuş ceza engellemez | ✅ |
-| T145 | Girişte kalan süre bildirilir | ✅ |
-| T146 | giriste-bildir: false → girişte mesaj yok | ✅ |
-| T147 | Girişi engellenen (ban vb.) oyuncu önbelleğe alınmaz | ✅ |
-| T148 | Çıkışta önbellek boşaltılır | ✅ |
-| T149 | engellenen-komutlar listesi config'den değiştirilebilir | ✅ |
+| T139 | Eski ayarda bekleme varsayılanı 3 sn; iptal ve bildirim birbirinden bağımsız | ✅ |
+| T140 | Bekleme yok ise her engellenen denemede altı satır görünür | ✅ |
+| T141 | Susturulmuş oyuncu yazamaz, kalan süreyi görür | ✅ |
+| T142 | Eski sohbet olayı da engellenir (EssentialsChat/LPC uyumu) | ✅ |
+| T143 | Özel mesaj komutları engellenir: /msg, /r, /MSG, /essentials:msg | ✅ |
+| T144 | Diğer komutlar serbest: /spawn, /msustur'a benzeyen /msgtoggle | ✅ |
+| T145 | Susturulmamış oyuncunun /msg kullanımı serbest | ✅ |
+| T146 | Süresi dolmuş ceza engellemez | ✅ |
+| T147 | Girişte kalan süre bildirilir | ✅ |
+| T148 | giriste-bildir: false → girişte mesaj yok | ✅ |
+| T149 | Girişi engellenen (ban vb.) oyuncu önbelleğe alınmaz | ✅ |
+| T150 | Çıkışta önbellek boşaltılır | ✅ |
+| T151 | engellenen-komutlar listesi config'den değiştirilebilir | ✅ |
 
 ## 12. /cezasistemi (oyun içi sebep/kategori yönetimi)
 
 | No | Test | Sonuç |
 |---|---|---|
-| T150 | Admin olmayan (asistan) kullanamaz, tab önerisi de almaz | ✅ |
-| T151 | Argümansız yardım menüsü | ✅ |
-| T152 | Kategori ekle → dosyaya yazılır ve anında yüklenir | ✅ |
-| T153 | Aynı kategori iki kez eklenemez | ✅ |
-| T154 | Geçersiz kategori anahtarı reddedilir | ✅ |
-| T155 | Sebep ekle → /sustur ile hemen kullanılabilir | ✅ |
-| T156 | Sebep ekle: kullanılan ad/takma ad, geçersiz süre, olmayan kategori reddedilir | ✅ |
-| T157 | Sebep ayarla tekrar x3 → sonraki cezada uygulanır | ✅ |
-| T158 | Sebep ayarla sure (isim veya takma adla hedeflenebilir) | ✅ |
-| T159 | Geçersiz değerler reddedilir ve dosya değişmez | ✅ |
-| T160 | Maksimum ayarlanır ve 'yok' ile kaldırılır | ✅ |
-| T161 | once-uyari evet → ilk ceza uyarıya döner | ✅ |
-| T162 | yetki alanı: sebep yalnızca izinli rütbeye açılır, 'yok' ile kaldırılır | ✅ |
-| T163 | Takma adlar eklenir; başka sebebin adı reddedilir | ✅ |
-| T164 | Sebep başka kategoriye taşınır (tüm ayarlarıyla) | ✅ |
-| T165 | Bilinmeyen alan adı reddedilir, geçerli alanlar listelenir | ✅ |
-| T166 | Sebep sil → artık kullanılamaz, eski kayıtlar geçmişte kalır | ✅ |
-| T167 | Dolu kategori silinemez, boş kategori silinir | ✅ |
-| T168 | Kategori ayarla farkli-sebep-etkisi 0 → küfür hakareti uzatmaz | ✅ |
-| T169 | Kategori ayarla unutma-suresi / isim; geçersiz etki reddedilir | ✅ |
-| T170 | kayitsil: hatalı ceza tamamen silinir, oyuncu konuşabilir | ✅ |
-| T171 | kayitsil: olmayan / geçersiz id | ✅ |
-| T172 | yenile: elle düzenlenen dosya yüklenir | ✅ |
-| T173 | yenile: hatalı satır bildirilir ama diğer sebepler çalışır | ✅ |
-| T174 | Tab: alt komutlar, alanlar ve değer önerileri | ✅ |
+| T152 | Admin olmayan (asistan) kullanamaz, tab önerisi de almaz | ✅ |
+| T153 | Argümansız yardım menüsü | ✅ |
+| T154 | Kategori ekle → dosyaya yazılır ve anında yüklenir | ✅ |
+| T155 | Aynı kategori iki kez eklenemez | ✅ |
+| T156 | Geçersiz kategori anahtarı reddedilir | ✅ |
+| T157 | Sebep ekle → /sustur ile hemen kullanılabilir | ✅ |
+| T158 | Sebep ekle: kullanılan ad/takma ad, geçersiz süre, olmayan kategori reddedilir | ✅ |
+| T159 | Sebep ayarla tekrar x3 → sonraki cezada uygulanır | ✅ |
+| T160 | Sebep ayarla sure (isim veya takma adla hedeflenebilir) | ✅ |
+| T161 | Geçersiz değerler reddedilir ve dosya değişmez | ✅ |
+| T162 | Maksimum ayarlanır ve 'yok' ile kaldırılır | ✅ |
+| T163 | once-uyari evet → ilk ceza uyarıya döner | ✅ |
+| T164 | yetki alanı: sebep yalnızca izinli rütbeye açılır, 'yok' ile kaldırılır | ✅ |
+| T165 | Takma adlar eklenir; başka sebebin adı reddedilir | ✅ |
+| T166 | Sebep başka kategoriye taşınır (tüm ayarlarıyla) | ✅ |
+| T167 | Bilinmeyen alan adı reddedilir, geçerli alanlar listelenir | ✅ |
+| T168 | Sebep sil → artık kullanılamaz, eski kayıtlar geçmişte kalır | ✅ |
+| T169 | Dolu kategori silinemez, boş kategori silinir | ✅ |
+| T170 | Kategori ayarla farkli-sebep-etkisi 0 → küfür hakareti uzatmaz | ✅ |
+| T171 | Kategori ayarla unutma-suresi / isim; geçersiz etki reddedilir | ✅ |
+| T172 | kayitsil: hatalı ceza tamamen silinir, oyuncu konuşabilir | ✅ |
+| T173 | kayitsil: olmayan / geçersiz id | ✅ |
+| T174 | yenile: elle düzenlenen dosya yüklenir | ✅ |
+| T175 | yenile: hatalı satır bildirilir ama diğer sebepler çalışır | ✅ |
+| T176 | Tab: alt komutlar, alanlar ve değer önerileri | ✅ |
 
 ## 13. Uyarı ayarları (uyarilar.yml + config.yml)
 
 | No | Test | Sonuç |
 |---|---|---|
-| T175 | 9 uyarı sebebi hatasız yüklenir, bağlı mute sebepleri doğru | ✅ |
-| T176 | Genel uyarı ayarları: bekleme 30sn, unutma 7g, yeni oyuncu 3sa + 5 hariç sebep | ✅ |
-| T177 | Ekran ayarları saniyeden tick'e çevrilir | ✅ |
-| T178 | Olmayan mute sebebine bağlı uyarı: hata bildirilir, otomatik mute kapanır | ✅ |
-| T179 | mute-sebebi: yok → yalnızca uyarı; mute-icin-uyari: 0 → hiç mute | ✅ |
-| T180 | Uyarı takma adı çakışması bildirilir | ✅ |
-| T181 | uyarilar.yml yoksa /uyar sebepsiz kalır ama eklenti çalışır | ✅ |
+| T177 | 9 uyarı sebebi hatasız yüklenir, bağlı mute sebepleri doğru | ✅ |
+| T178 | Genel uyarı ayarları: bekleme 30sn, unutma 7g, yeni oyuncu 3sa + 5 hariç sebep | ✅ |
+| T179 | Ekran ayarları saniyeden tick'e çevrilir | ✅ |
+| T180 | Olmayan mute sebebine bağlı uyarı: hata bildirilir, otomatik mute kapanır | ✅ |
+| T181 | mute-sebebi: yok → yalnızca uyarı; mute-icin-uyari: 0 → hiç mute | ✅ |
+| T182 | Uyarı takma adı çakışması bildirilir | ✅ |
+| T183 | uyarilar.yml yoksa /uyar sebepsiz kalır ama eklenti çalışır | ✅ |
 
 ## 14. /uyar komutu, ekran ve bekleme süresi
 
 | No | Test | Sonuç |
 |---|---|---|
-| T182 | İzni olmayan oyuncu /uyar kullanamaz | ✅ |
-| T183 | Argümansız: kullanım + uyarı sebepleri listesi | ✅ |
-| T184 | Bilinmeyen uyarı sebebi | ✅ |
-| T185 | İlk uyarı: yetkiliye 1/2, oyuncuya açıklama ve sonraki mute süresi | ✅ |
-| T186 | Uyarı oyuncunun ekranında başlık + ses olarak çıkar | ✅ |
-| T187 | Ekran Folia uyumlu şekilde oyuncunun zamanlayıcısıyla gönderilir | ✅ |
-| T188 | Uyarılan oyuncu susturulmaz, konuşmaya devam eder | ✅ |
-| T189 | Yetkililere bildirim gider (bildirim izni olanlar) | ✅ |
-| T190 | 30 saniye işlem kilidi: başka rehber aynı oyuncuyu uyaramaz | ✅ |
-| T191 | Bekleme oyuncuya özeldir: başka oyuncu hemen uyarılabilir | ✅ |
-| T192 | Bekleme süresi dolunca tekrar uyarılabilir | ✅ |
-| T193 | Aynı anda 10 yetkili uyarırsa yalnızca biri geçer | ✅ |
-| T194 | Muaf yetkili uyarılamaz | ✅ |
-| T195 | Özel yetkili uyarı sebebi: izni olmayan kullanamaz ve listede görmez | ✅ |
-| T196 | Tab: uyarı sebepleri tamamlanır | ✅ |
-| T197 | Not kaydedilir, /cezagecmisi uyarı sayacını gösterir | ✅ |
+| T184 | İzni olmayan oyuncu /uyar kullanamaz | ✅ |
+| T185 | Argümansız: kullanım + uyarı sebepleri listesi | ✅ |
+| T186 | Bilinmeyen uyarı sebebi | ✅ |
+| T187 | İlk uyarı: yetkiliye 1/2, oyuncuya açıklama ve sonraki mute süresi | ✅ |
+| T188 | Uyarı oyuncunun ekranında başlık + ses olarak çıkar | ✅ |
+| T189 | Ekran Folia uyumlu şekilde oyuncunun zamanlayıcısıyla gönderilir | ✅ |
+| T190 | Uyarılan oyuncu susturulmaz, konuşmaya devam eder | ✅ |
+| T191 | Yetkililere bildirim gider (bildirim izni olanlar) | ✅ |
+| T192 | 30 saniye işlem kilidi: başka rehber aynı oyuncuyu uyaramaz | ✅ |
+| T193 | Bekleme oyuncuya özeldir: başka oyuncu hemen uyarılabilir | ✅ |
+| T194 | Bekleme süresi dolunca tekrar uyarılabilir | ✅ |
+| T195 | Aynı anda 10 yetkili uyarırsa yalnızca biri geçer | ✅ |
+| T196 | Muaf yetkili uyarılamaz | ✅ |
+| T197 | Özel yetkili uyarı sebebi: izni olmayan kullanamaz ve listede görmez | ✅ |
+| T198 | Tab: uyarı sebepleri tamamlanır | ✅ |
+| T199 | Not kaydedilir, /cezagecmisi uyarı sayacını gösterir | ✅ |
 
 ## 15. Uyarı sayımı ve otomatik mute
 
 | No | Test | Sonuç |
 |---|---|---|
-| T198 | Aynı sebepten 2. uyarı → otomatik mute (küfür: 4 saat) | ✅ |
-| T199 | Otomatik mute'ta oyuncu bilgilendirilir ve mute ekranı çıkar | ✅ |
-| T200 | Farklı sebeplerin uyarıları toplanmaz (küfür + hakaret = mute yok) | ✅ |
-| T201 | Eşik 3 olan sebep (büyük harf): 1/3 → 2/3 → 3. uyarıda spam mute'u | ✅ |
-| T202 | Otomatik mute, spam'in 'önce uyarı' adımını atlar (uyarı zaten verildi) | ✅ |
-| T203 | Otomatik mute süresi mute sisteminin tekrar kurallarıyla artar (küfür geçmişi → 8 saat) | ✅ |
-| T204 | Kategori ekstrası da uygulanır (hakaret mute geçmişi + küfür uyarıları → 8 saat) | ✅ |
-| T205 | Susturmadan sonra sayım sıfırlanır: sonraki uyarı tekrar 1/2 | ✅ |
-| T206 | 7 günden eski uyarı sayılmaz | ✅ |
-| T207 | 6 günlük uyarı hâlâ sayılır → mute | ✅ |
-| T208 | unutma-suresi config'den değişir (1 gün) | ✅ |
-| T209 | /uyarikaldir: sayılan uyarılar kaldırılır, bekleme de sıfırlanır | ✅ |
-| T210 | /uyarikaldir <oyuncu> <sebep> yalnızca o sebebi kaldırır | ✅ |
-| T211 | /uyarikaldir: uyarısı yoksa bilgi verir; rehberin izni yoktur | ✅ |
-| T212 | 'uzat' modunda zaten susturulmuş oyuncuda otomatik mute sona eklenir | ✅ |
-| T213 | Varsayılan: susturulmuş oyuncuya uyarı da atılmaz | ✅ |
-| T214 | /uyar spam sonrası /sustur spam doğrudan susturur (uyarı adımı atlanır) | ✅ |
-| T215 | Yalnızca uyarı sebebi (mute-sebebi: yok) hiç susturmaz | ✅ |
+| T200 | Aynı sebepten 2. uyarı → otomatik mute (küfür: 4 saat) | ✅ |
+| T201 | Otomatik mute'ta oyuncu bilgilendirilir ve mute ekranı çıkar | ✅ |
+| T202 | Farklı sebeplerin uyarıları toplanmaz (küfür + hakaret = mute yok) | ✅ |
+| T203 | Eşik 3 olan sebep (büyük harf): 1/3 → 2/3 → 3. uyarıda spam mute'u | ✅ |
+| T204 | Otomatik mute, spam'in 'önce uyarı' adımını atlar (uyarı zaten verildi) | ✅ |
+| T205 | Otomatik mute süresi mute sisteminin tekrar kurallarıyla artar (küfür geçmişi → 8 saat) | ✅ |
+| T206 | Kategori ekstrası da uygulanır (hakaret mute geçmişi + küfür uyarıları → 8 saat) | ✅ |
+| T207 | Susturmadan sonra sayım sıfırlanır: sonraki uyarı tekrar 1/2 | ✅ |
+| T208 | 7 günden eski uyarı sayılmaz | ✅ |
+| T209 | 6 günlük uyarı hâlâ sayılır → mute | ✅ |
+| T210 | unutma-suresi config'den değişir (1 gün) | ✅ |
+| T211 | /uyarikaldir: sayılan uyarılar kaldırılır, bekleme de sıfırlanır | ✅ |
+| T212 | /uyarikaldir <oyuncu> <sebep> yalnızca o sebebi kaldırır | ✅ |
+| T213 | /uyarikaldir: uyarısı yoksa bilgi verir; rehberin izni yoktur | ✅ |
+| T214 | 'uzat' modunda zaten susturulmuş oyuncuda otomatik mute sona eklenir | ✅ |
+| T215 | Varsayılan: susturulmuş oyuncuya uyarı da atılmaz | ✅ |
+| T216 | /uyar spam sonrası /sustur spam doğrudan susturur (uyarı adımı atlanır) | ✅ |
+| T217 | Yalnızca uyarı sebebi (mute-sebebi: yok) hiç susturmaz | ✅ |
 
 ## 16. Çevrimdışı uyarı ve ekran ayarları
 
 | No | Test | Sonuç |
 |---|---|---|
-| T216 | Çevrimdışı oyuncu uyarılır, yetkiliye bilgi verilir, kayıt 'görülmedi' olur | ✅ |
-| T217 | Girişte bekleyen uyarılar gösterilir ve görüldü işaretlenir | ✅ |
-| T218 | Görülen uyarı sonraki girişte tekrar gösterilmez | ✅ |
-| T219 | Çevrimdışıyken sınır dolarsa susturulur, girişte ikisini de görür | ✅ |
-| T220 | Ekran yazısı ve sesi config'den değişir, 'ses: yok' sesi kapatır | ✅ |
-| T221 | /sustur'un 'önce uyarı' adımı ekranda bağlı uyarının açıklamasıyla gösterilir | ✅ |
-| T222 | Açıklaması olmayan uyarıda alt başlık boş tireyle bitmez | ✅ |
-| T223 | Girişte gösterilen /sustur uyarısı da bağlı açıklamayı kullanır | ✅ |
+| T218 | Çevrimdışı oyuncu uyarılır, yetkiliye bilgi verilir, kayıt 'görülmedi' olur | ✅ |
+| T219 | Girişte bekleyen uyarılar gösterilir ve görüldü işaretlenir | ✅ |
+| T220 | Görülen uyarı sonraki girişte tekrar gösterilmez | ✅ |
+| T221 | Çevrimdışıyken sınır dolarsa susturulur, girişte ikisini de görür | ✅ |
+| T222 | Ekran yazısı ve sesi config'den değişir, 'ses: yok' sesi kapatır | ✅ |
+| T223 | /sustur'un 'önce uyarı' adımı ekranda bağlı uyarının açıklamasıyla gösterilir | ✅ |
+| T224 | Açıklaması olmayan uyarıda alt başlık boş tireyle bitmez | ✅ |
+| T225 | Girişte gösterilen /sustur uyarısı da bağlı açıklamayı kullanır | ✅ |
 
 ## 17. Yeni oyuncu koruması
 
 | No | Test | Sonuç |
 |---|---|---|
-| T224 | 1 saat oynamış oyuncuya /sustur küfür → yalnızca uyarı + ekran | ✅ |
-| T225 | Yeni oyuncu aynı sebebi tekrar ederse normal susturulur | ✅ |
-| T226 | 3 saatten fazla oynamış oyuncu doğrudan susturulur | ✅ |
-| T227 | Ağır sebeplerde (ırkçılık) koruma uygulanmaz | ✅ |
-| T228 | Koruma kapatılırsa yeni oyuncu da doğrudan susturulur | ✅ |
-| T229 | Çevrimdışı yeni oyuncuya da uygulanır (istatistik dosyasından) | ✅ |
-| T230 | Oynama süresi config'den değişir (10 dakika) | ✅ |
+| T226 | 1 saat oynamış oyuncuya /sustur küfür → yalnızca uyarı + ekran | ✅ |
+| T227 | Yeni oyuncu aynı sebebi tekrar ederse normal susturulur | ✅ |
+| T228 | 3 saatten fazla oynamış oyuncu doğrudan susturulur | ✅ |
+| T229 | Ağır sebeplerde (ırkçılık) koruma uygulanmaz | ✅ |
+| T230 | Koruma kapatılırsa yeni oyuncu da doğrudan susturulur | ✅ |
+| T231 | Çevrimdışı yeni oyuncuya da uygulanır (istatistik dosyasından) | ✅ |
+| T232 | Oynama süresi config'den değişir (10 dakika) | ✅ |
 
 ## 18. /cezasistemi uyari (oyun içi uyarı sebebi yönetimi)
 
 | No | Test | Sonuç |
 |---|---|---|
-| T231 | Uyarı sebebi ekle → /uyar ile hemen kullanılır, uyarilar.yml'ye yazılır | ✅ |
-| T232 | Mute sebebine bağlı yeni uyarı: 2. uyarıda o mute uygulanır | ✅ |
-| T233 | Ekle: olmayan mute sebebi, kullanılan ad ve geçersiz anahtar reddedilir | ✅ |
-| T234 | Ayarla mute-icin-uyari 3 → artık 3. uyarıda mute | ✅ |
-| T235 | Ayarla mute-icin-uyari: geçersiz değerler (abc, 50, -1) reddedilir | ✅ |
-| T236 | Ayarla mute-sebebi: başka sebebe bağlanır, 'yok' ile bağ kaldırılır | ✅ |
-| T237 | Ayarla mesaj → sonraki uyarıda oyuncuya ve ekrana yansır | ✅ |
-| T238 | Ayarla takma-adlar; başka uyarının adı reddedilir | ✅ |
-| T239 | Ayarla isim / yetki; bilinmeyen alan reddedilir | ✅ |
-| T240 | Uyarı sebebi sil → artık kullanılamaz, eski uyarılar geçmişte kalır | ✅ |
-| T241 | Bağlı mute sebebi silinirse yenilemede uyarı verilir, uyarı mute'suz çalışır | ✅ |
-| T242 | Tab: uyari alt komutları, alanlar ve mute sebepleri | ✅ |
+| T233 | Uyarı sebebi ekle → /uyar ile hemen kullanılır, uyarilar.yml'ye yazılır | ✅ |
+| T234 | Mute sebebine bağlı yeni uyarı: 2. uyarıda o mute uygulanır | ✅ |
+| T235 | Ekle: olmayan mute sebebi, kullanılan ad ve geçersiz anahtar reddedilir | ✅ |
+| T236 | Ayarla mute-icin-uyari 3 → artık 3. uyarıda mute | ✅ |
+| T237 | Ayarla mute-icin-uyari: geçersiz değerler (abc, 50, -1) reddedilir | ✅ |
+| T238 | Ayarla mute-sebebi: başka sebebe bağlanır, 'yok' ile bağ kaldırılır | ✅ |
+| T239 | Ayarla mesaj → sonraki uyarıda oyuncuya ve ekrana yansır | ✅ |
+| T240 | Ayarla takma-adlar; başka uyarının adı reddedilir | ✅ |
+| T241 | Ayarla isim / yetki; bilinmeyen alan reddedilir | ✅ |
+| T242 | Uyarı sebebi sil → artık kullanılamaz, eski uyarılar geçmişte kalır | ✅ |
+| T243 | Bağlı mute sebebi silinirse yenilemede uyarı verilir, uyarı mute'suz çalışır | ✅ |
+| T244 | Tab: uyari alt komutları, alanlar ve mute sebepleri | ✅ |
 
 ## 19. Veritabanı geçişi (1.0.0 → 1.1.0)
 
 | No | Test | Sonuç |
 |---|---|---|
-| T243 | Eski tabloya 'goruldu' sütunu eklenir, eski kayıtlar korunur | ✅ |
-| T244 | Geçiş iki kez çalışsa da sorun çıkmaz | ✅ |
-| T245 | Görüldü işareti kaydedilir | ✅ |
+| T245 | Eski tabloya 'goruldu' sütunu eklenir, eski kayıtlar korunur | ✅ |
+| T246 | Geçiş iki kez çalışsa da sorun çıkmaz | ✅ |
+| T247 | Görüldü işareti kaydedilir | ✅ |
 
 ## 20. Bir suça tek ceza (1.2.0)
 
 | No | Test | Sonuç |
 |---|---|---|
-| T246 | İki rehber art arda /sustur: ilki geçer, ikincisi reddedilir | ✅ |
-| T247 | Reddedilen işlem oyuncuya ve yetkililere ikinci kez bildirilmez | ✅ |
-| T248 | Uyarı + mute çakışması: rehber uyarınca diğeri aynı olaya mute atamaz | ✅ |
-| T249 | Mute + uyarı çakışması: susturulan oyuncuya aynı anda uyarı da atılamaz | ✅ |
-| T250 | /msustur da kilide tabidir | ✅ |
-| T251 | Aynı anda 10 yetkili /sustur → tek mute | ✅ |
-| T252 | Kilit kapalı olsa bile aynı anda 10 /sustur → tek mute (veritabanı sırası) | ✅ |
-| T253 | Çevrimdışı oyuncuya aynı anda 10 /sustur (kilit kapalı) → tek mute | ✅ |
-| T254 | Kilit süresi geçse de susturulmuş oyuncuya yeni ceza atılmaz | ✅ |
-| T255 | Reddedilen girişim kilidi almaz: sonraki yetkili 'zaten susturulmuş' görür | ✅ |
-| T256 | Susturulmuş oyuncuya /msustur reddedilir | ✅ |
-| T257 | Susturulmuş oyuncuya 'önce uyarı' sebebi (spam) uyarı da kaydetmez | ✅ |
-| T258 | /susturkaldir kilidi kaldırır: hatalı ceza hemen düzeltilebilir | ✅ |
-| T259 | /uyarikaldir kilidi kaldırır | ✅ |
-| T260 | Kilit oyuncuya özeldir: başka oyuncuya hemen işlem yapılabilir | ✅ |
-| T261 | Ayar: islem-bekleme-suresi 'yok' kapatır, '2dk' değiştirir; aktif-susturmada 'uzat' okunur | ✅ |
+| T248 | İki rehber art arda /sustur: ilki geçer, ikincisi reddedilir | ✅ |
+| T249 | Reddedilen işlem oyuncuya ve yetkililere ikinci kez bildirilmez | ✅ |
+| T250 | Uyarı + mute çakışması: rehber uyarınca diğeri aynı olaya mute atamaz | ✅ |
+| T251 | Mute + uyarı çakışması: susturulan oyuncuya aynı anda uyarı da atılamaz | ✅ |
+| T252 | /msustur da kilide tabidir | ✅ |
+| T253 | Aynı anda 10 yetkili /sustur → tek mute | ✅ |
+| T254 | Kilit kapalı olsa bile aynı anda 10 /sustur → tek mute (veritabanı sırası) | ✅ |
+| T255 | Çevrimdışı oyuncuya aynı anda 10 /sustur (kilit kapalı) → tek mute | ✅ |
+| T256 | Kilit süresi geçse de susturulmuş oyuncuya yeni ceza atılmaz | ✅ |
+| T257 | Reddedilen girişim kilidi almaz: sonraki yetkili 'zaten susturulmuş' görür | ✅ |
+| T258 | Susturulmuş oyuncuya /msustur reddedilir | ✅ |
+| T259 | Susturulmuş oyuncuya 'önce uyarı' sebebi (spam) uyarı da kaydetmez | ✅ |
+| T260 | /susturkaldir kilidi kaldırır: hatalı ceza hemen düzeltilebilir | ✅ |
+| T261 | /uyarikaldir kilidi kaldırır | ✅ |
+| T262 | Kilit oyuncuya özeldir: başka oyuncuya hemen işlem yapılabilir | ✅ |
+| T263 | Ayar: islem-bekleme-suresi 'yok' kapatır, '2dk' değiştirir; aktif-susturmada 'uzat' okunur | ✅ |
 
 ## 21. Config metinlerinde MiniMessage
 
 | No | Test | Sonuç |
 |---|---|---|
-| T262 | Sebep ve kategori adları sohbette biçimli görünür | ✅ |
-| T263 | Uyarı açıklaması sohbet ve ekran başlığında kalın görünür | ✅ |
-| T264 | Yetkilinin notu ve manuel susturma sebebi aynen görünür | ✅ |
-| T265 | Biçimli sebep adları düz metinle bulunur ve tamamlanır | ✅ |
-| T266 | Veritabanı ve günlükte config sebep adları düz metindir | ✅ |
+| T264 | Sebep ve kategori adları sohbette biçimli görünür | ✅ |
+| T265 | Uyarı açıklaması sohbet ve ekran başlığında kalın görünür | ✅ |
+| T266 | Yetkilinin notu ve manuel susturma sebebi aynen görünür | ✅ |
+| T267 | Biçimli sebep adları düz metinle bulunur ve tamamlanır | ✅ |
+| T268 | Veritabanı ve günlükte config sebep adları düz metindir | ✅ |

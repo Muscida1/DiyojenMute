@@ -12,6 +12,8 @@ import tr.com.diyojennw.mute.service.PenaltyCalculator.Decision;
 import tr.com.diyojennw.mute.service.Punisher.Target;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
@@ -22,6 +24,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.*;
 
 import static tr.com.diyojennw.mute.TestKit.*;
+import static tr.com.diyojennw.mute.ConfigTextTests.assertStyle;
 
 /** Eklentinin sahte sunucuda uçtan uca testleri: açılış, komutlar, sohbet engeli, admin düzenleyici. */
 @SuppressWarnings({"deprecation", "unchecked"})
@@ -164,7 +167,7 @@ final class PluginTests {
         test("Susturulan oyuncuya sebep, süre ve yetkili bildirilir", () -> {
             fresh();
             cmd(rehber, "sustur", "Ali", "kufur");
-            contains(ali.take(), "Susturuldun! Sebep: Küfür | Süre: 4 saat | Yetkili: Rehber");
+            assertMuteFrame(ali, "Rehber", "Küfür", "4 saat");
         });
         test("Bildirim yalnızca bildirim izni olanlara ve konsola gider", () -> {
             fresh();
@@ -237,7 +240,7 @@ final class PluginTests {
             cmd(rehber, "sustur", "veli", "kufur");
             contains(rehber.take(), "Veli susturuldu: 4 saat");
             join(veli);
-            contains(veli.take(), "Susturulmuşsun!");
+            contains(veli.take(), "Susturuldunuz!");
             yes(!chat(veli), "konuşabildi");
         });
         test("Muaf yetkili susturulamaz", () -> {
@@ -428,18 +431,61 @@ final class PluginTests {
     }
 
     // =====================================================================
+    static void assertMuteFrame(TestPlayer player, String staff, String reason, String time) {
+        String bar = " ".repeat(52);
+        List<String> expected = List.of(bar, "Susturuldunuz!", "Susturan: " + staff,
+                "Sebep: " + reason, "Kalan Süre: " + time, bar);
+        eq(player.take(), expected);
+        var message = player.components.getLast();
+        eq(Messages.plain(message), String.join("\n", expected));
+        assertStyle(List.of(message), bar, style -> style.color() == NamedTextColor.DARK_GRAY
+                && style.decoration(TextDecoration.STRIKETHROUGH) == TextDecoration.State.TRUE);
+        for (String label : List.of("Susturuldunuz!", "Susturan:", "Sebep:", "Kalan Süre:")) {
+            assertStyle(List.of(message), label, style -> style.color() == NamedTextColor.WHITE);
+        }
+        for (String value : List.of(staff, reason, time)) {
+            assertStyle(List.of(message), value, style -> style.color() == NamedTextColor.GREEN);
+        }
+    }
+
     static void chatGuardTests() throws Exception {
         group("11. Sohbet ve komut engeli");
         test("Susturulmamış oyuncu konuşabilir", () -> {
             fresh();
             yes(chat(ali), "engellendi");
         });
+        test("Eski ayarda bekleme varsayılanı 3 sn; iptal ve bildirim birbirinden bağımsız", () -> {
+            fresh();
+            eq(plugin.settings().mutedMessageCooldown, 3000L);
+            cmd(rehber, "sustur", "Ali", "hakaret");
+            ali.take();
+            yes(!chat(ali), "ilk sohbet engellenmedi");
+            eq(ali.take().size(), 6);
+            yes(!chat(ali), "ikinci sohbet engellenmedi");
+            yes(!command(ali, "/msg Veli selam"), "komut engellenmedi");
+            AsyncPlayerChatEvent legacy = new AsyncPlayerChatEvent(ali);
+            guard().onLegacyChat(legacy);
+            yes(legacy.isCancelled(), "eski sohbet engellenmedi");
+            eq(ali.take(), List.of());
+            Thread.sleep(3000);
+            yes(!chat(ali), "bekleme dolunca sohbet engellenmedi");
+            eq(ali.take().size(), 6);
+        });
+        test("Bekleme yok ise her engellenen denemede altı satır görünür", () -> {
+            fresh(c -> put(c, "genel.susturulmus-mesaj-bekleme", "yok"), null);
+            cmd(admin, "msustur", "Ali", "sinirsiz", "İstek");
+            assertMuteFrame(ali, "Admin", "İstek", "Sınırsız");
+            yes(!chat(ali), "ilk sohbet engellenmedi");
+            assertMuteFrame(ali, "Admin", "İstek", "Sınırsız");
+            yes(!chat(ali), "ikinci sohbet engellenmedi");
+            assertMuteFrame(ali, "Admin", "İstek", "Sınırsız");
+        });
         test("Susturulmuş oyuncu yazamaz, kalan süreyi görür", () -> {
             fresh();
             cmd(rehber, "sustur", "Ali", "hakaret");
             ali.take();
             yes(!chat(ali), "konuşabildi");
-            contains(ali.take(), "Susturulmuşsun! Kalan: 2 saat | Sebep: Hakaret");
+            assertMuteFrame(ali, "Rehber", "Hakaret", "2 saat");
         });
         test("Eski sohbet olayı da engellenir (EssentialsChat/LPC uyumu)", () -> {
             fresh();
@@ -451,8 +497,9 @@ final class PluginTests {
         test("Özel mesaj komutları engellenir: /msg, /r, /MSG, /essentials:msg", () -> {
             fresh();
             cmd(rehber, "sustur", "Ali", "hakaret");
+            ali.take();
             for (String c : List.of("/msg Veli selam", "/r selam", "/MSG Veli x", "/essentials:msg Veli x", "/tell Veli x")) yes(!command(ali, c), c + " engellenmedi");
-            contains(ali.take(), "Susturulmuşken bu komutu kullanamazsın");
+            assertMuteFrame(ali, "Rehber", "Hakaret", "2 saat");
         });
         test("Diğer komutlar serbest: /spawn, /msustur'a benzeyen /msgtoggle", () -> {
             fresh();
@@ -476,7 +523,7 @@ final class PluginTests {
             quit(ali);
             ali.take();
             join(ali);
-            contains(ali.take(), "Susturulmuşsun! Kalan: 4 saat");
+            assertMuteFrame(ali, "Rehber", "Küfür", "4 saat");
         });
         test("giriste-bildir: false → girişte mesaj yok", () -> {
             fresh(c -> put(c, "genel.giriste-bildir", false), null);

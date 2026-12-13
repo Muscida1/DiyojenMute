@@ -110,7 +110,7 @@ final class ConfigTextTests {
         yes(!PluginTests.chat(player), "susturulan oyuncu sohbet edebildi");
     }
 
-    private static void assertStyle(List<Component> messages, String text, Predicate<Style> expected) {
+    static void assertStyle(List<Component> messages, String text, Predicate<Style> expected) {
         yes(messages.stream().anyMatch(message -> hasStyle(message, Style.empty(), text, expected)),
                 "'" + text + "' beklenen biçimle bulunamadı");
     }

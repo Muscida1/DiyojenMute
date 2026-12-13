@@ -13,12 +13,18 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.*;
 
 import java.util.Locale;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 /** Susturulmuş oyuncunun sohbetini ve özel mesaj komutlarını engeller; girişte bekleyen uyarıları gösterir, önbelleği yönetir. */
 @SuppressWarnings("deprecation") // AsyncPlayerChatEvent: eski sohbet eklentilerinden önce engelleyebilmek için dinleniyor
 public final class ChatGuard implements Listener {
 
+    private record Notice(long muteId, long sentAt) {}
+
     private final DiyojenMute plugin;
+    private final ConcurrentHashMap<UUID, Notice> lastNotices = new ConcurrentHashMap<>();
 
     public ChatGuard(DiyojenMute plugin) {
         this.plugin = plugin;
@@ -46,7 +52,7 @@ public final class ChatGuard implements Listener {
         long now = System.currentTimeMillis();
         if (s.notifyOnJoin) {
             plugin.service().activeMute(player.getUniqueId(), now).ifPresent(mute ->
-                    Settings.send(player, s.msg("susturulmussun", "kalan", remaining(mute, now), "sebep", s.punishmentReason(mute))));
+                    sendMutedMessage(player, s, "susturulmussun", mute, now));
         }
         plugin.punisher().showUnseenWarnings(player, s); // çevrimdışıyken alınan uyarılar
     }
@@ -54,7 +60,9 @@ public final class ChatGuard implements Listener {
     // MONITOR: diğer eklentiler çıkış olayıyla işini bitirdikten sonra önbellekten sileriz (yukarıdaki nota bakın)
     @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
-        plugin.service().unloadOnline(event.getPlayer().getUniqueId());
+        UUID playerId = event.getPlayer().getUniqueId();
+        plugin.service().unloadOnline(playerId);
+        lastNotices.remove(playerId);
     }
 
     // Sohbet/komut engelleme LOWEST'tedir: susturulmuş oyuncunun mesajı, diğer eklentiler (Discord köprüsü,
@@ -86,7 +94,19 @@ public final class ChatGuard implements Listener {
         if (mute == null) return;
         event.setCancelled(true);
         Settings s = plugin.settings();
-        Settings.send(player, s.msg(messageKey, "kalan", remaining(mute, now), "sebep", s.punishmentReason(mute)));
+        if (s.mutedMessageCooldown > 0) {
+            Notice notice = new Notice(mute.id(), System.nanoTime());
+            long cooldown = TimeUnit.MILLISECONDS.toNanos(s.mutedMessageCooldown);
+            Notice selected = lastNotices.compute(player.getUniqueId(), (id, previous) ->
+                    previous != null && previous.muteId() == notice.muteId() && notice.sentAt() - previous.sentAt() < cooldown
+                            ? previous : notice);
+            if (selected != notice) return;
+        }
+        sendMutedMessage(player, s, messageKey, mute, now);
+    }
+
+    private void sendMutedMessage(Player player, Settings s, String key, Punishment mute, long now) {
+        Settings.send(player, s.msg(key, "kalan", remaining(mute, now), "sebep", s.punishmentReason(mute), "yetkili", mute.staff()));
     }
 
     public static String remaining(Punishment mute, long now) {

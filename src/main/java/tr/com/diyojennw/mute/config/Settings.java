@@ -35,6 +35,7 @@ public final class Settings {
     public final ActiveMuteMode activeMuteMode;
     /** Bir oyuncuya işlem yapıldıktan sonra başka işlem yapılamayan süre (0 = kapalı). */
     public final long actionCooldown;
+    public final long mutedMessageCooldown;
     public final boolean countRemoved, notifyOnJoin, broadcast;
     public final Set<String> blockedCommands = new HashSet<>();
     public final int historyPageSize;
@@ -56,7 +57,8 @@ public final class Settings {
         long forget = durationOr(config.getString("genel.unutma-suresi", "7g"), 7L * 86_400_000, "genel.unutma-suresi", errors);
         this.forgetAfter = forget == Text.PERMANENT ? 0 : forget;
         this.activeMuteMode = Text.fold(config.getString("genel.aktif-susturmada", "engelle")).equals("uzat") ? ActiveMuteMode.UZAT : ActiveMuteMode.ENGELLE;
-        this.actionCooldown = readCooldown(config.getString("genel.islem-bekleme-suresi", "30sn"), errors);
+        this.actionCooldown = readCooldown(config, "genel.islem-bekleme-suresi", "30sn", 30_000, errors);
+        this.mutedMessageCooldown = readCooldown(config, "genel.susturulmus-mesaj-bekleme", "3sn", 3_000, errors);
         this.countRemoved = config.getBoolean("genel.kaldirilan-ceza-sayilsin", true);
         this.notifyOnJoin = config.getBoolean("genel.giriste-bildir", true);
         this.broadcast = config.getBoolean("genel.herkese-duyur", false);
@@ -220,10 +222,11 @@ public final class Settings {
     }
 
     /** "30sn" → ms; "yok" veya "0" → 0 (kapalı). */
-    private static long readCooldown(String raw, List<String> errors) {
+    private static long readCooldown(ConfigurationSection config, String path, String defaultValue, long fallback, List<String> errors) {
+        String raw = config.getString(path, defaultValue);
         String v = raw == null ? "" : Text.fold(raw);
         if (v.equals("yok") || v.equals("0")) return 0;
-        long value = durationOr(raw, 30_000, "genel.islem-bekleme-suresi", errors);
+        long value = durationOr(raw, fallback, path, errors);
         return value == Text.PERMANENT ? 0 : value;
     }
 

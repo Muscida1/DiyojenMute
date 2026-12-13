@@ -287,7 +287,11 @@ final class WarnTests {
             cmd(rehber, "uyar", "Ali", "kufur");
             List<String> m = ali.take();
             contains(m, "Aynı sebepten (Küfür) 2. kez uyarıldın ve otomatik olarak susturuldun.");
-            contains(m, "Susturuldun! Sebep: Küfür | Süre: 4 saat");
+            contains(m, "Susturuldunuz!");
+            contains(m, "Kalan Süre: 4 saat");
+            yes(!chat(ali), "otomatik mute sohbeti engellemedi");
+            Punishment mute = mutesOf(ali).getFirst();
+            PluginTests.assertMuteFrame(ali, mute.staff(), "Küfür", "4 saat");
             eq(ali.titles, List.of("SUSTURULDUN | Küfür - 4 saat"));
             eq(ali.sounds, List.of("minecraft:block.anvil.land"));
         });
@@ -499,7 +503,7 @@ final class WarnTests {
             join(veli);
             flush();
             List<String> m = veli.take();
-            contains(m, "Susturulmuşsun!");
+            contains(m, "Susturuldunuz!");
             contains(m, "Sen yokken 2 uyarı aldın:");
         });
         test("Ekran yazısı ve sesi config'den değişir, 'ses: yok' sesi kapatır", () -> {

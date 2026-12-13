@@ -79,7 +79,7 @@ final class LockTests {
             fresh(null);
             cmd(rehber, "sustur", "Ali", "kufur");
             cmd(rehber2, "sustur", "Ali", "hakaret");
-            eq(ali.take().stream().filter(m -> m.contains("Susturuldun!")).count(), 1L);
+            eq(ali.take().stream().filter(m -> m.contains("Susturuldunuz!")).count(), 1L);
             eq(asistan.take().stream().filter(m -> m.contains("[Mute]")).count(), 1L);
         });
         test("Uyarı + mute çakışması: rehber uyarınca diğeri aynı olaya mute atamaz", () -> {
@@ -130,7 +130,7 @@ final class LockTests {
             cmd(rehber2, "sustur", "Ali", "hakaret");
             contains(rehber2.take(), "Ali zaten susturulmuş, yeni ceza uygulanmadı. Kalan: 3 saat 59 dakika (Küfür, Rehber)");
             eq(mutes(ali).size(), 1);
-            notContains(ali.take(), "Susturuldun!");
+            notContains(ali.take(), "Susturuldunuz!");
         });
         test("Reddedilen girişim kilidi almaz: sonraki yetkili 'zaten susturulmuş' görür", () -> {
             fresh(c -> put(c, "genel.islem-bekleme-suresi", "1sn"));

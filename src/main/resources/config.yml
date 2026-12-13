@@ -43,6 +43,9 @@ genel:
   # Susturulmuş oyuncu sunucuya girince kalan süresini görsün mü?
   giriste-bildir: true
 
+  # Engellenen sohbet ve komut mesajları arasındaki oyuncu başına bekleme; yok = kapalı.
+  susturulmus-mesaj-bekleme: 3sn
+
   # Susturmalar tüm oyunculara duyurulsun mu? (Yetkili bildirimleri bundan bağımsızdır.)
   herkese-duyur: false
 
@@ -170,7 +173,7 @@ mesajlar:
   otomatik-mute-notu: "Otomatik: <esik>. uyarı (<sebep>)"
 
   # Oyuncuya giden mesajlar
-  susturuldun: "<onek><red>Susturuldun! <gray>Sebep: <white><sebep> <dark_gray>| <gray>Süre: <white><sure> <dark_gray>| <gray>Yetkili: <white><yetkili>"
+  susturuldun: "<dark_gray><strikethrough>                                                    </strikethrough></dark_gray>\n<white>Susturuldunuz!</white>\n<white>Susturan: </white><green><yetkili></green>\n<white>Sebep: </white><green><sebep></green>\n<white>Kalan Süre: </white><green><sure></green>\n<dark_gray><strikethrough>                                                    </strikethrough></dark_gray>"
   uyarildin: "<onek><yellow>⚠ <white><sebep> <gray>nedeniyle uyarıldın. Devam edersen susturulacaksın."
   uyari-aciklama: "<dark_gray>» <white><mesaj>"
   uyarildin-detay: "<onek><yellow>⚠ <white><yetkili> <gray>seni uyardı: <yellow><sebep> <dark_gray>(<sayi>/<esik>)\n<dark_gray>» <white><mesaj>\n<dark_gray>» <sonraki>"
@@ -180,8 +183,8 @@ mesajlar:
   uyari-giriste-baslik: "<onek><yellow>Sen yokken <white><sayi> <yellow>uyarı aldın:"
   uyari-giriste-satir: " <dark_gray>» <yellow><sebep> <gray>(<yetkili>, <tarih>) <white><mesaj>"
   susturman-kaldirildi: "<onek><green>Susturman kaldırıldı."
-  susturulmussun: "<onek><red>Susturulmuşsun! <gray>Kalan: <white><kalan> <dark_gray>| <gray>Sebep: <white><sebep>"
-  komut-engellendi: "<onek><red>Susturulmuşken bu komutu kullanamazsın. <gray>Kalan: <white><kalan>"
+  susturulmussun: "<dark_gray><strikethrough>                                                    </strikethrough></dark_gray>\n<white>Susturuldunuz!</white>\n<white>Susturan: </white><green><yetkili></green>\n<white>Sebep: </white><green><sebep></green>\n<white>Kalan Süre: </white><green><kalan></green>\n<dark_gray><strikethrough>                                                    </strikethrough></dark_gray>"
+  komut-engellendi: "<dark_gray><strikethrough>                                                    </strikethrough></dark_gray>\n<white>Susturuldunuz!</white>\n<white>Susturan: </white><green><yetkili></green>\n<white>Sebep: </white><green><sebep></green>\n<white>Kalan Süre: </white><green><kalan></green>\n<dark_gray><strikethrough>                                                    </strikethrough></dark_gray>"
 
   # Yetkili bildirimleri (diyojenmute.bildirim izni olanlar + konsol)
   bildirim-sustur: "<dark_gray>[<red>Mute<dark_gray>] <white><yetkili> <gray>» <white><oyuncu> <dark_gray>| <red><sure> <dark_gray>| <gray><sebep>"
