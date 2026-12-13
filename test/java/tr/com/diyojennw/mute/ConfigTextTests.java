@@ -1,14 +1,10 @@
 package tr.com.diyojennw.mute;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
-import java.util.function.Predicate;
 
 import static tr.com.diyojennw.mute.TestKit.*;
 
@@ -107,17 +103,7 @@ final class ConfigTextTests {
     }
 
     private static void noChat(TestPlayer player) {
-        yes(!PluginTests.chat(player), "susturulan oyuncu sohbet edebildi");
+        yes(!chat(player), "susturulan oyuncu sohbet edebildi");
     }
 
-    static void assertStyle(List<Component> messages, String text, Predicate<Style> expected) {
-        yes(messages.stream().anyMatch(message -> hasStyle(message, Style.empty(), text, expected)),
-                "'" + text + "' beklenen biçimle bulunamadı");
-    }
-
-    private static boolean hasStyle(Component component, Style parent, String text, Predicate<Style> expected) {
-        Style style = component.style().merge(parent, Style.Merge.Strategy.IF_ABSENT_ON_TARGET);
-        if (component instanceof TextComponent part && part.content().contains(text) && expected.test(style)) return true;
-        return component.children().stream().anyMatch(child -> hasStyle(child, style, text, expected));
-    }
 }

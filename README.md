@@ -1,4 +1,4 @@
-# DiyojenMute 1.3.3
+# DiyojenMute 1.3.4
 
 Paper ve Folia **1.21.11** için sebep ve kategori tabanlı susturma ve uyarı sistemi. Ceza tekrarlandıkça süre artar, oyuncu bir süre ceza almazsa geçmişi yavaş yavaş silinir. Uyarılar oyuncunun ekranında gösterilir, aynı sebepten sınır dolunca otomatik susturma uygulanır.
 
@@ -6,7 +6,7 @@ Paper ve Folia **1.21.11** için sebep ve kategori tabanlı susturma ve uyarı s
 
 > **İndirme:** Derlenmiş jar dosyası [Releases](../../releases/latest) sayfasındadır.
 
-1. `DiyojenMute-1.3.3.jar` dosyasını `plugins/` klasörüne koyun ve sunucuyu başlatın.
+1. `DiyojenMute-1.3.4.jar` dosyasını `plugins/` klasörüne koyun ve sunucuyu başlatın.
 2. `plugins/DiyojenMute/` içinde üç ayar dosyası oluşur:
    - `config.yml`: genel ayarlar, uyarı sistemi ayarları, `/msustur` rütbe sınırları, mesajlar ve veritabanı
    - `sebepler.yml`: ceza kategorileri ve sebepler (sunucunun mevcut ceza tablosu hazır yüklüdür)
@@ -240,15 +240,15 @@ Giriş sınıfı `tr.com.diyojennw.mute.DiyojenMute` ve alt paketleri `src/main/
 
 | Paket | Sorumluluk |
 |---|---|
-| `command` | Susturma, uyarı ve yönetim komutları |
-| `config` | Ayarlar, MiniMessage mesajları ve ekran ayarları |
+| `command` | `AdminCommand` yönetim komutlarını `CategoryEditor`, `ReasonEditor` ve `WarningEditor` sınıflarına yönlendirir. `AdminEdits` dosya kaydetmeyi ve ayar yenilemeyi yürütür. |
+| `config` | `SettingsReader` YAML ayarlarını okur ve doğrular. `Settings` salt okunur ayarları sunar. `Messages` MiniMessage ve eski biçimleri işler. |
 | `listener` | Sohbet, komut, giriş ve çıkış olayları |
 | `model` | Ceza, sebep, kategori ve tekrar kuralları |
-| `service` | Süre hesabı, ceza akışı ve işlem kilidi |
-| `storage` | SQLite/MySQL ve oyuncu önbelleği |
+| `service` | `Punisher` ceza işlemlerini `MuteActions` ve `WarningActions` ile yürütür. `PunishmentNotifications` bildirimleri, `ScreenPresenter` ekran ve sesi gönderir. `PenaltyCalculator` süreyi hesaplar, `ActionLock` eşzamanlı işlemleri sınırlar. |
+| `storage` | `Storage` SQLite/MySQL şemasını ve sorgularını yönetir. `MuteService` veritabanı işlerini tek iş parçacığında yürütür ve oyuncu önbelleğini tutar. |
 | `util` | Süre ve metin yardımcıları |
 
-Java 21 ile `mvn package` komutu `target/DiyojenMute-1.3.3.jar` dosyasını üretir. `src/main/resources/` altındaki dört YAML dosyası JAR'a eklenir.
+Java 21 ile `mvn package` komutu `target/DiyojenMute-1.3.4.jar` dosyasını üretir. `src/main/resources/` altındaki dört YAML dosyası JAR'a eklenir.
 
 ## Testler
 

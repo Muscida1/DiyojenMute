@@ -1,23 +1,27 @@
 package tr.com.diyojennw.mute.command;
 
-import tr.com.diyojennw.mute.service.Punisher.Target;
-import tr.com.diyojennw.mute.model.Punishment.Type;
 import tr.com.diyojennw.mute.DiyojenMute;
 import tr.com.diyojennw.mute.config.Messages;
 import tr.com.diyojennw.mute.config.Settings;
 import tr.com.diyojennw.mute.model.Category;
 import tr.com.diyojennw.mute.model.Punishment;
+import tr.com.diyojennw.mute.model.Punishment.Type;
 import tr.com.diyojennw.mute.model.Reason;
 import tr.com.diyojennw.mute.model.WarnReason;
 import tr.com.diyojennw.mute.service.ActionLock;
 import tr.com.diyojennw.mute.service.PenaltyCalculator;
 import tr.com.diyojennw.mute.service.Punisher;
+import tr.com.diyojennw.mute.service.Punisher.Target;
 import tr.com.diyojennw.mute.util.Text;
+
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 
 import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
 
 /** Susturma komutları: /sustur, /msustur, /susturkaldir, /cezagecmisi */
 public final class MuteCommands extends BaseCommand {
@@ -56,8 +60,8 @@ public final class MuteCommands extends BaseCommand {
         if (args.length == 1) return playerNames();
         if (args.length != 2) return List.of();
         return switch (command) {
-            case "sustur" -> s.categories.values().stream().flatMap(c -> c.reasons().values().stream())
-                    .filter(r -> r.permission() == null || sender.hasPermission(r.permission())).map(Reason::key).toList();
+            case "sustur" -> s.categories().values().stream().flatMap(c -> c.reasons().values().stream())
+                    .filter(r -> canUse(sender, r.permission())).map(Reason::key).toList();
             case "msustur" -> DURATION_HINTS;
             default -> List.of();
         };
@@ -70,24 +74,22 @@ public final class MuteCommands extends BaseCommand {
         return Text.fold(Messages.plain(s.configText(reason.name()))).startsWith(prefix);
     }
 
-    // ===================== /sustur <oyuncu> <sebep> [not] =====================
-
     private void mute(CommandSender sender, String[] args, Settings s) {
         if (args.length < 2) {
-            Settings.send(sender, s.msg("kullanim-sustur"));
+            Messages.send(sender, s.msg("kullanim-sustur"));
             sendReasonList(sender, s);
             return;
         }
-        Target target = punisher.resolve(sender, args[0], s);
-        if (target == null || Punisher.isExempt(sender, target, s)) return;
+        Target target = punisher.resolveForPunishment(sender, args[0], s);
+        if (target == null) return;
 
         Reason reason = s.findReason(args[1]);
         if (reason == null) {
-            Settings.send(sender, s.msg("sebep-bulunamadi", "girdi", args[1]));
+            Messages.send(sender, s.msg("sebep-bulunamadi", "girdi", args[1]));
             return;
         }
-        if (reason.permission() != null && !sender.hasPermission(reason.permission())) {
-            Settings.send(sender, s.msg("sebep-yetki-yok", "sebep", s.configText(reason.name())));
+        if (!canUse(sender, reason.permission())) {
+            Messages.send(sender, s.msg("sebep-yetki-yok", "sebep", s.configText(reason.name())));
             return;
         }
         ActionLock.Holder lock = plugin.actionLock().claim(sender, target, s);
@@ -99,36 +101,34 @@ public final class MuteCommands extends BaseCommand {
     }
 
     private void sendReasonList(CommandSender sender, Settings s) {
-        for (Category c : s.categories.values()) {
+        for (Category c : s.categories().values()) {
             List<Reason> usable = c.reasons().values().stream()
-                    .filter(r -> r.permission() == null || sender.hasPermission(r.permission())).toList();
+                    .filter(r -> canUse(sender, r.permission())).toList();
             if (usable.isEmpty()) continue;
-            Settings.send(sender, s.msg("sebep-listesi-baslik", "kategori", s.configText(c.name())));
+            Messages.send(sender, s.msg("sebep-listesi-baslik", "kategori", s.configText(c.name())));
             for (Reason r : usable) {
-                Settings.send(sender, s.msg("sebep-listesi-satir", "anahtar", r.key(), "sebep", s.configText(r.name()), "sure", Text.formatDuration(r.duration()),
+                Messages.send(sender, s.msg("sebep-listesi-satir", "anahtar", r.key(), "sebep", s.configText(r.name()), "sure", Text.formatDuration(r.duration()),
                         "tekrar", r.repeat().describe(), "uyari", r.warnFirst() ? s.msg("sebep-listesi-uyari") : ""));
             }
         }
     }
 
-    // ===================== /msustur <oyuncu> <süre> [sebep] =====================
-
     private void manualMute(CommandSender sender, String[] args, Settings s) {
         if (args.length < 2) {
-            Settings.send(sender, s.msg("kullanim-msustur"));
+            Messages.send(sender, s.msg("kullanim-msustur"));
             return;
         }
-        Target target = punisher.resolve(sender, args[0], s);
-        if (target == null || Punisher.isExempt(sender, target, s)) return;
+        Target target = punisher.resolveForPunishment(sender, args[0], s);
+        if (target == null) return;
 
         Long duration = Text.parseDuration(args[1]);
         if (duration == null) {
-            Settings.send(sender, s.msg("gecersiz-sure", "girdi", args[1]));
+            Messages.send(sender, s.msg("gecersiz-sure", "girdi", args[1]));
             return;
         }
         long limit = s.manualLimit(sender);
         if (limit != Text.PERMANENT && (duration == Text.PERMANENT || duration > limit)) {
-            Settings.send(sender, s.msg("limit-asildi", "limit", Text.formatDuration(limit)));
+            Messages.send(sender, s.msg("limit-asildi", "limit", Text.formatDuration(limit)));
             return;
         }
         ActionLock.Holder lock = plugin.actionLock().claim(sender, target, s);
@@ -139,11 +139,9 @@ public final class MuteCommands extends BaseCommand {
         });
     }
 
-    // ===================== /susturkaldir <oyuncu> [not] =====================
-
     private void unmute(CommandSender sender, String[] args, Settings s) {
         if (args.length < 1) {
-            Settings.send(sender, s.msg("kullanim-kaldir"));
+            Messages.send(sender, s.msg("kullanim-kaldir"));
             return;
         }
         Target target = punisher.resolve(sender, args[0], s);
@@ -153,22 +151,20 @@ public final class MuteCommands extends BaseCommand {
             long now = System.currentTimeMillis();
             List<Punishment> active = plugin.service().history(target.uuid()).stream().filter(p -> p.isActiveMute(now)).toList();
             if (active.isEmpty()) {
-                Settings.send(sender, s.msg("susturulmamis", "oyuncu", target.name()));
+                Messages.send(sender, s.msg("susturulmamis", "oyuncu", target.name()));
                 return;
             }
             for (Punishment p : active) plugin.service().markRemoved(p, sender.getName(), now);
             plugin.actionLock().release(target.uuid());
-            Settings.send(sender, s.msg("kaldir-yetkili", "oyuncu", target.name()));
-            Settings.send(target.online(), s.msg("susturman-kaldirildi", "yetkili", sender.getName()));
-            punisher.notifyStaff(s, s.msg("bildirim-kaldir", "yetkili", sender.getName(), "oyuncu", target.name()), sender);
+            Messages.send(sender, s.msg("kaldir-yetkili", "oyuncu", target.name()));
+            Messages.send(target.online(), s.msg("susturman-kaldirildi", "yetkili", sender.getName()));
+            punisher.notifyStaff(s.msg("bildirim-kaldir", "yetkili", sender.getName(), "oyuncu", target.name()), sender);
         });
     }
 
-    // ===================== /cezagecmisi <oyuncu> [sayfa] =====================
-
     private void history(CommandSender sender, String[] args, Settings s) {
         if (args.length < 1) {
-            Settings.send(sender, s.msg("kullanim-gecmis"));
+            Messages.send(sender, s.msg("kullanim-gecmis"));
             return;
         }
         Target target = punisher.resolve(sender, args[0], s);
@@ -179,32 +175,33 @@ public final class MuteCommands extends BaseCommand {
             long now = System.currentTimeMillis();
             List<Punishment> all = plugin.service().history(target.uuid());
             if (all.isEmpty()) {
-                Settings.send(sender, s.msg("gecmis-bos", "oyuncu", target.name()));
+                Messages.send(sender, s.msg("gecmis-bos", "oyuncu", target.name()));
                 return;
             }
             List<Punishment> newestFirst = new ArrayList<>(all);
             Collections.reverse(newestFirst);
-            int pages = (newestFirst.size() + s.historyPageSize - 1) / s.historyPageSize;
+            int pageSize = s.historyPageSize();
+            int pages = (newestFirst.size() + pageSize - 1) / pageSize;
             int current = Math.min(Math.max(page, 1), pages);
-            SimpleDateFormat dates = new SimpleDateFormat(s.dateFormat);
+            SimpleDateFormat dates = new SimpleDateFormat(s.dateFormat());
 
-            Settings.send(sender, s.msg("gecmis-baslik", "oyuncu", target.name(), "toplam", newestFirst.size(), "sayfa", current, "sayfalar", pages));
-            for (Punishment p : newestFirst.subList((current - 1) * s.historyPageSize, Math.min(newestFirst.size(), current * s.historyPageSize))) {
+            Messages.send(sender, s.msg("gecmis-baslik", "oyuncu", target.name(), "toplam", newestFirst.size(), "sayfa", current, "sayfalar", pages));
+            for (Punishment p : newestFirst.subList((current - 1) * pageSize, Math.min(newestFirst.size(), current * pageSize))) {
                 Component type = s.msg(switch (p.type()) { case SEBEPLI -> "tur-sebepli"; case MANUEL -> "tur-manuel"; case UYARI -> "tur-uyari"; });
                 Component status = p.removed() ? s.msg("durum-kaldirildi", "kaldiran", p.removedBy())
                         : p.isActiveMute(now) ? s.msg("durum-aktif") : s.msg("durum-bitti");
-                String duration = p.type() == Type.UYARI ? "" : p.permanent() ? Text.formatDuration(Text.PERMANENT) : Text.formatDuration(p.end() - p.start());
-                Settings.send(sender, s.msg("gecmis-satir", "id", p.id(), "tarih", dates.format(new Date(p.start())), "tur", type,
+                String duration = p.type() == Type.UYARI ? "" : p.remainingText(p.start());
+                Messages.send(sender, s.msg("gecmis-satir", "id", p.id(), "tarih", dates.format(new Date(p.start())), "tur", type,
                         "sebep", s.punishmentReason(p), "sure", duration, "yetkili", p.staff(), "durum", status, "not", p.note()));
             }
             // Süre hesabını etkileyen özet: kategori hafızası ve uyarı sayaçları
-            for (Category c : s.categories.values()) {
+            for (Category c : s.categories().values()) {
                 int count = PenaltyCalculator.remembered(all, c, s, now).size();
-                if (count > 0) Settings.send(sender, s.msg("gecmis-hafiza", "kategori", s.configText(c.name()), "sayi", count));
+                if (count > 0) Messages.send(sender, s.msg("gecmis-hafiza", "kategori", s.configText(c.name()), "sayi", count));
             }
-            for (WarnReason w : s.warnReasons.values()) {
+            for (WarnReason w : s.warnReasons().values()) {
                 int count = PenaltyCalculator.activeWarnings(all, w, s, now).size();
-                if (count > 0) Settings.send(sender, s.msg("gecmis-uyari-hafiza", "sebep", s.configText(w.name()), "sayi", count, "esik", w.mutes() ? w.threshold() : "-"));
+                if (count > 0) Messages.send(sender, s.msg("gecmis-uyari-hafiza", "sebep", s.configText(w.name()), "sayi", count, "esik", w.mutes() ? w.threshold() : "-"));
             }
         });
     }

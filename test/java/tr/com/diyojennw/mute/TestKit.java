@@ -1,16 +1,17 @@
 package tr.com.diyojennw.mute;
 
-import tr.com.diyojennw.mute.command.*;
-import tr.com.diyojennw.mute.config.*;
-import tr.com.diyojennw.mute.listener.*;
-import tr.com.diyojennw.mute.model.*;
-import tr.com.diyojennw.mute.service.*;
-import tr.com.diyojennw.mute.storage.*;
-import tr.com.diyojennw.mute.util.*;
-import tr.com.diyojennw.mute.model.Punishment.Type;
-import tr.com.diyojennw.mute.service.PenaltyCalculator.Decision;
-import tr.com.diyojennw.mute.service.Punisher.Target;
+import tr.com.diyojennw.mute.config.Messages;
+import tr.com.diyojennw.mute.config.Settings;
+import tr.com.diyojennw.mute.listener.ChatGuard;
+import tr.com.diyojennw.mute.model.Punishment;
 
+import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.Style;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
@@ -18,17 +19,29 @@ import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.nio.file.Files;
-import java.util.*;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.title.Title;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 /** Test yardımcıları: mini test koşucusu, sahte oyuncular ve eklentiyi sunucusuz başlatma. */
 final class TestKit {
@@ -274,5 +287,69 @@ final class TestKit {
     @SuppressWarnings("unchecked")
     static Map<String, Object> reasonsFileData() {
         return YamlConfiguration.FILES.get(plugin.reasonsFile().getAbsolutePath());
+    }
+
+    static void joinAndClear(TestPlayer... players) {
+        for (TestPlayer player : players) join(player);
+        for (TestPlayer player : players) player.take();
+    }
+
+    static boolean chat(TestPlayer p) {
+        AsyncChatEvent e = new AsyncChatEvent(p);
+        guard().onChat(e);
+        return !e.isCancelled();
+    }
+
+    static boolean command(TestPlayer p, String line) {
+        PlayerCommandPreprocessEvent e = new PlayerCommandPreprocessEvent(p, line);
+        guard().onCommand(e);
+        return !e.isCancelled();
+    }
+
+    static void assertMuteFrame(TestPlayer player, String staff, String reason, String time) {
+        String bar = " ".repeat(52);
+        List<String> expected = List.of(bar, "Susturuldunuz!", "Susturan: " + staff,
+                "Sebep: " + reason, "Kalan Süre: " + time, bar);
+        eq(player.take(), expected);
+        var message = player.components.getLast();
+        eq(Messages.plain(message), String.join("\n", expected));
+        assertStyle(List.of(message), bar, style -> style.color() == NamedTextColor.DARK_GRAY
+                && style.decoration(TextDecoration.STRIKETHROUGH) == TextDecoration.State.TRUE);
+        for (String label : List.of("Susturuldunuz!", "Susturan:", "Sebep:", "Kalan Süre:")) {
+            assertStyle(List.of(message), label, style -> style.color() == NamedTextColor.WHITE);
+        }
+        for (String value : List.of(staff, reason, time)) {
+            assertStyle(List.of(message), value, style -> style.color() == NamedTextColor.GREEN);
+        }
+    }
+
+    static void assertStyle(List<Component> messages, String text, Predicate<Style> expected) {
+        yes(messages.stream().anyMatch(message -> hasStyle(message, Style.empty(), text, expected)),
+                "'" + text + "' beklenen biçimle bulunamadı");
+    }
+
+    private static boolean hasStyle(Component component, Style parent, String text, Predicate<Style> expected) {
+        Style style = component.style().merge(parent, Style.Merge.Strategy.IF_ABSENT_ON_TARGET);
+        if (component instanceof TextComponent part && part.content().contains(text) && expected.test(style)) return true;
+        return component.children().stream().anyMatch(child -> hasStyle(child, style, text, expected));
+    }
+
+    static Settings settings(Map<String, Object> config, Map<String, Object> reasons, List<String> errors) {
+        return settings(config, reasons, TestData.warns(), errors);
+    }
+
+    static Settings settings(Map<String, Object> config, Map<String, Object> reasons, Map<String, Object> warns, List<String> errors) {
+        Logger log = Logger.getLogger("unit-" + System.nanoTime());
+        log.setUseParentHandlers(false);
+        log.addHandler(new Handler() {
+            public void publish(LogRecord r) { if (errors != null) errors.add(r.getMessage()); }
+            public void flush() {}
+            public void close() {}
+        });
+        return Settings.load(new YamlConfiguration(config), new YamlConfiguration(reasons), new YamlConfiguration(warns), log);
+    }
+
+    static Settings defaults() {
+        return settings(TestData.config(), TestData.reasons(), null);
     }
 }

@@ -1,15 +1,17 @@
 package tr.com.diyojennw.mute.service;
 
-import tr.com.diyojennw.mute.model.Punishment.Type;
 import tr.com.diyojennw.mute.config.Settings;
 import tr.com.diyojennw.mute.model.Category;
 import tr.com.diyojennw.mute.model.Punishment;
+import tr.com.diyojennw.mute.model.Punishment.Type;
 import tr.com.diyojennw.mute.model.Reason;
 import tr.com.diyojennw.mute.model.WarnReason;
 import tr.com.diyojennw.mute.util.Text;
 
-
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.List;
 
 /**
  * Ceza süresini hesaplayan saf mantık (veritabanı veya sunucuya dokunmaz).
@@ -29,6 +31,8 @@ public final class PenaltyCalculator {
     public record Decision(boolean warnOnly, long duration, long baseDuration, int sameCount, int otherCount) {
         public boolean permanent() { return duration == Text.PERMANENT; }
     }
+
+    private static final long MILLIS_PER_SECOND = 1_000;
 
     private PenaltyCalculator() {}
 
@@ -57,7 +61,7 @@ public final class PenaltyCalculator {
         double repeats = same + other * category.otherReasonWeight();
         long duration = reason.repeat().apply(reason.duration(), repeats);
         if (reason.max() > 0) duration = Math.min(duration, reason.max());
-        duration = Math.max(1000, Math.round(duration / 1000.0) * 1000); // tam saniyeye yuvarla
+        duration = Math.max(MILLIS_PER_SECOND, Math.round(duration / (double) MILLIS_PER_SECOND) * MILLIS_PER_SECOND); // tam saniyeye yuvarla
         return new Decision(false, duration, reason.duration(), same, other);
     }
 
@@ -66,7 +70,7 @@ public final class PenaltyCalculator {
         if (category == null) return List.of();
         List<Punishment> mutes = history.stream()
                 .filter(p -> p.type() == Type.SEBEPLI)
-                .filter(p -> settings.countRemoved || !p.removed())
+                .filter(p -> settings.countRemoved() || !p.removed())
                 .filter(p -> category.key().equals(settings.categoryOf(p)))
                 .sorted(Comparator.comparingLong(Punishment::start).thenComparingLong(Punishment::id))
                 .toList();
@@ -84,14 +88,14 @@ public final class PenaltyCalculator {
      * Bu mute sebebi için geçerli bir uyarı var mı? (unutma süresi dolmamış, kaldırılmamış)
      * /sustur'un kendi uyarı adımı da, bu sebebe bağlı bir /uyar uyarısı da sayılır.
      */
-    public static boolean hasValidWarning(List<Punishment> history, Reason reason, Settings settings, long forgetAfter, long now) {
+    private static boolean hasValidWarning(List<Punishment> history, Reason reason, Settings settings, long forgetAfter, long now) {
         return history.stream().anyMatch(p -> p.type() == Type.UYARI && !p.removed()
                 && (forgetAfter <= 0 || now - p.start() < forgetAfter)
                 && (p.isWarnCommand() ? reason.key().equals(linkedMute(p, settings)) : p.reasonKey().equals(reason.key())));
     }
 
     private static String linkedMute(Punishment warn, Settings settings) {
-        WarnReason w = settings.warnReasons.get(warn.reasonKey());
+        WarnReason w = settings.warnReasons().get(warn.reasonKey());
         return w == null ? null : w.muteReasonKey();
     }
 
@@ -106,7 +110,7 @@ public final class PenaltyCalculator {
                 .mapToLong(Punishment::start).max().orElse(Long.MIN_VALUE);
         return history.stream()
                 .filter(p -> p.isWarnCommand() && !p.removed() && p.reasonKey().equals(warn.key()))
-                .filter(p -> settings.warnForget <= 0 || now - p.start() < settings.warnForget)
+                .filter(p -> settings.warnForget() <= 0 || now - p.start() < settings.warnForget())
                 .filter(p -> p.start() > lastMute)
                 .sorted(Comparator.comparingLong(Punishment::start).thenComparingLong(Punishment::id))
                 .toList();

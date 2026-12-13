@@ -6,6 +6,7 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.ArrayList;
@@ -118,5 +119,10 @@ public final class Messages {
         }
         out.append(text.substring(last));
         return out.toString();
+    }
+
+    public static void send(CommandSender to, Component message) {
+        if (to == null || message == null || plain(message).isBlank()) return;
+        to.sendMessage(message);
     }
 }

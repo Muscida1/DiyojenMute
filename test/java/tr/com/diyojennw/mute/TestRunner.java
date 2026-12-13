@@ -1,16 +1,5 @@
 package tr.com.diyojennw.mute;
 
-import tr.com.diyojennw.mute.command.*;
-import tr.com.diyojennw.mute.config.*;
-import tr.com.diyojennw.mute.listener.*;
-import tr.com.diyojennw.mute.model.*;
-import tr.com.diyojennw.mute.service.*;
-import tr.com.diyojennw.mute.storage.*;
-import tr.com.diyojennw.mute.util.*;
-import tr.com.diyojennw.mute.model.Punishment.Type;
-import tr.com.diyojennw.mute.service.PenaltyCalculator.Decision;
-import tr.com.diyojennw.mute.service.Punisher.Target;
-
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

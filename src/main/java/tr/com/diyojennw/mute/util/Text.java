@@ -12,6 +12,10 @@ public final class Text {
 
     private static final long SECOND = 1000L, MINUTE = 60 * SECOND, HOUR = 60 * MINUTE, DAY = 24 * HOUR, WEEK = 7 * DAY;
 
+    private static final long SECONDS_PER_MINUTE = MINUTE / SECOND;
+    private static final long SECONDS_PER_HOUR = HOUR / SECOND;
+    private static final long SECONDS_PER_DAY = DAY / SECOND;
+
     private static final Map<String, Long> UNITS = Map.ofEntries(
             Map.entry("sn", SECOND), Map.entry("s", SECOND), Map.entry("saniye", SECOND),
             Map.entry("dk", MINUTE), Map.entry("m", MINUTE), Map.entry("dakika", MINUTE),
@@ -21,8 +25,13 @@ public final class Text {
 
     private static final Pattern DURATION_PART = Pattern.compile("(\\d+)([a-z]+)");
 
-    /** Zaman birimlerinin ekranda görünen adları (config.yml > zaman-birimleri). */
-    public static volatile String[] unitNames = {"gün", "saat", "dakika", "saniye", "Sınırsız"};
+    private record DurationNames(String days, String hours, String minutes, String seconds, String permanent) {}
+
+    private static volatile DurationNames unitNames = new DurationNames("gün", "saat", "dakika", "saniye", "Sınırsız");
+
+    public static void configureDurationNames(String days, String hours, String minutes, String seconds, String permanent) {
+        unitNames = new DurationNames(days, hours, minutes, seconds, permanent);
+    }
 
     private Text() {}
 
@@ -46,17 +55,20 @@ public final class Text {
 
     /** 9000000 → "2 saat 30 dakika" */
     public static String formatDuration(long ms) {
-        String[] n = unitNames;
-        if (ms == PERMANENT) return n[4];
-        long seconds = Math.max(0, (ms + 999) / 1000); // yukarı yuvarla: 1sa 59dk 59.9sn kalan "2 saat" görünür
-        long days = seconds / 86400, hours = seconds % 86400 / 3600, minutes = seconds % 3600 / 60, secs = seconds % 60;
+        DurationNames names = unitNames;
+        if (ms == PERMANENT) return names.permanent();
+        long seconds = Math.max(0, (ms + (SECOND - 1)) / SECOND); // yukarı yuvarla: 1sa 59dk 59.9sn kalan "2 saat" görünür
+        long days = seconds / SECONDS_PER_DAY;
+        long hours = seconds % SECONDS_PER_DAY / SECONDS_PER_HOUR;
+        long minutes = seconds % SECONDS_PER_HOUR / SECONDS_PER_MINUTE;
+        long secs = seconds % SECONDS_PER_MINUTE;
 
         StringBuilder sb = new StringBuilder();
-        if (days > 0) sb.append(days).append(' ').append(n[0]).append(' ');
-        if (hours > 0) sb.append(hours).append(' ').append(n[1]).append(' ');
-        if (minutes > 0) sb.append(minutes).append(' ').append(n[2]).append(' ');
-        if (secs > 0 && days == 0 && hours == 0) sb.append(secs).append(' ').append(n[3]).append(' ');
-        return sb.isEmpty() ? "1 " + n[3] : sb.toString().trim();
+        if (days > 0) sb.append(days).append(' ').append(names.days()).append(' ');
+        if (hours > 0) sb.append(hours).append(' ').append(names.hours()).append(' ');
+        if (minutes > 0) sb.append(minutes).append(' ').append(names.minutes()).append(' ');
+        if (secs > 0 && days == 0 && hours == 0) sb.append(secs).append(' ').append(names.seconds()).append(' ');
+        return sb.isEmpty() ? "1 " + names.seconds() : sb.toString().trim();
     }
 
     /** Türkçe karakterleri sadeleştirir ve küçük harfe çevirir: "KÜFÜR" → "kufur" */

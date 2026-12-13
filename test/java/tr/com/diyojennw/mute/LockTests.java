@@ -1,20 +1,19 @@
 package tr.com.diyojennw.mute;
 
-import tr.com.diyojennw.mute.command.*;
-import tr.com.diyojennw.mute.config.*;
-import tr.com.diyojennw.mute.listener.*;
-import tr.com.diyojennw.mute.model.*;
-import tr.com.diyojennw.mute.service.*;
-import tr.com.diyojennw.mute.storage.*;
-import tr.com.diyojennw.mute.util.*;
+import tr.com.diyojennw.mute.config.Settings;
+import tr.com.diyojennw.mute.model.Punishment;
 import tr.com.diyojennw.mute.model.Punishment.Type;
-import tr.com.diyojennw.mute.service.PenaltyCalculator.Decision;
-import tr.com.diyojennw.mute.service.Punisher.Target;
 
 import org.bukkit.command.PluginCommand;
 
-import java.util.*;
-import java.util.concurrent.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 import static tr.com.diyojennw.mute.TestKit.*;
@@ -32,8 +31,7 @@ final class LockTests {
         rehber = TestKit.rehber("Rehber");
         rehber2 = TestKit.rehber("Rehber2");
         asistan = TestKit.asistan("Asistan");
-        for (TestPlayer p : List.of(ali, rehber, rehber2, asistan)) join(p);
-        for (TestPlayer p : List.of(ali, rehber, rehber2, asistan)) p.take();
+        joinAndClear(ali, rehber, rehber2, asistan);
     }
 
     static List<Punishment> mutes(TestPlayer p) throws Exception {
@@ -88,7 +86,7 @@ final class LockTests {
             cmd(rehber2, "sustur", "Ali", "kufur");
             contains(rehber2.take(), "Rehber tarafından işlem gördü");
             eq(mutes(ali).size(), 0);
-            yes(PluginTests.chat(ali), "oyuncu susturuldu");
+            yes(chat(ali), "oyuncu susturuldu");
         });
         test("Mute + uyarı çakışması: susturulan oyuncuya aynı anda uyarı da atılamaz", () -> {
             fresh(null);
@@ -181,12 +179,12 @@ final class LockTests {
         test("Ayar: islem-bekleme-suresi 'yok' kapatır, '2dk' değiştirir; aktif-susturmada 'uzat' okunur", () -> {
             Map<String, Object> c = TestData.config();
             put(c, "genel.islem-bekleme-suresi", "yok");
-            eq(UnitTests.settings(c, TestData.reasons(), null).actionCooldown, 0L);
+            eq(settings(c, TestData.reasons(), null).actionCooldown(), 0L);
             put(c, "genel.islem-bekleme-suresi", "2dk");
             put(c, "genel.aktif-susturmada", "uzat");
-            Settings s = UnitTests.settings(c, TestData.reasons(), null);
-            eq(s.actionCooldown, 2 * MIN);
-            eq(s.activeMuteMode, Settings.ActiveMuteMode.UZAT);
+            Settings s = settings(c, TestData.reasons(), null);
+            eq(s.actionCooldown(), 2 * MIN);
+            eq(s.activeMuteMode(), Settings.ActiveMuteMode.EXTEND);
         });
     }
 }

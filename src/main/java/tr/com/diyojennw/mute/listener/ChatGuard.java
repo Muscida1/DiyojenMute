@@ -1,16 +1,21 @@
 package tr.com.diyojennw.mute.listener;
 
 import tr.com.diyojennw.mute.DiyojenMute;
+import tr.com.diyojennw.mute.config.Messages;
 import tr.com.diyojennw.mute.config.Settings;
 import tr.com.diyojennw.mute.model.Punishment;
-import tr.com.diyojennw.mute.util.Text;
+
 import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.*;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -50,7 +55,7 @@ public final class ChatGuard implements Listener {
         Settings s = plugin.settings();
         Player player = event.getPlayer();
         long now = System.currentTimeMillis();
-        if (s.notifyOnJoin) {
+        if (s.notifyOnJoin()) {
             plugin.service().activeMute(player.getUniqueId(), now).ifPresent(mute ->
                     sendMutedMessage(player, s, "susturulmussun", mute, now));
         }
@@ -83,7 +88,7 @@ public final class ChatGuard implements Listener {
     public void onCommand(PlayerCommandPreprocessEvent event) {
         String label = event.getMessage().substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT);
         label = label.substring(label.indexOf(':') + 1); // "essentials:msg" → "msg"
-        if (plugin.settings().blockedCommands.contains(label)) {
+        if (plugin.settings().blockedCommands().contains(label)) {
             blockIfMuted(event.getPlayer(), event, "komut-engellendi");
         }
     }
@@ -92,11 +97,12 @@ public final class ChatGuard implements Listener {
         long now = System.currentTimeMillis();
         Punishment mute = plugin.service().activeMute(player.getUniqueId(), now).orElse(null);
         if (mute == null) return;
+        // Bekleme süresi yalnızca bildirimi bastırır.
         event.setCancelled(true);
         Settings s = plugin.settings();
-        if (s.mutedMessageCooldown > 0) {
+        if (s.mutedMessageCooldown() > 0) {
             Notice notice = new Notice(mute.id(), System.nanoTime());
-            long cooldown = TimeUnit.MILLISECONDS.toNanos(s.mutedMessageCooldown);
+            long cooldown = TimeUnit.MILLISECONDS.toNanos(s.mutedMessageCooldown());
             Notice selected = lastNotices.compute(player.getUniqueId(), (id, previous) ->
                     previous != null && previous.muteId() == notice.muteId() && notice.sentAt() - previous.sentAt() < cooldown
                             ? previous : notice);
@@ -106,10 +112,6 @@ public final class ChatGuard implements Listener {
     }
 
     private void sendMutedMessage(Player player, Settings s, String key, Punishment mute, long now) {
-        Settings.send(player, s.msg(key, "kalan", remaining(mute, now), "sebep", s.punishmentReason(mute), "yetkili", mute.staff()));
-    }
-
-    public static String remaining(Punishment mute, long now) {
-        return mute.permanent() ? Text.formatDuration(Text.PERMANENT) : Text.formatDuration(mute.end() - now);
+        Messages.send(player, s.msg(key, "kalan", mute.remainingText(now), "sebep", s.punishmentReason(mute), "yetkili", mute.staff()));
     }
 }

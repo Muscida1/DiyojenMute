@@ -1,6 +1,7 @@
 package tr.com.diyojennw.mute.model;
 
 import tr.com.diyojennw.mute.util.Text;
+
 import java.util.UUID;
 
 /**
@@ -18,6 +19,7 @@ public record Punishment(long id, UUID player, String playerName, Type type,
     /** /uyar ile atılan uyarıların kategori alanı (sebep anahtarı uyarilar.yml'deki anahtardır). */
     public static final String WARN_CATEGORY = "#uyari";
 
+    // Bu adlar veritabanındaki tur sütununa yazılır.
     public enum Type {
         SEBEPLI, // /sustur ile tanımlı sebepten (veya uyarı sınırı dolunca otomatik)
         MANUEL,  // /msustur ile elle süre verilerek
@@ -26,6 +28,10 @@ public record Punishment(long id, UUID player, String playerName, Type type,
 
     public boolean permanent() {
         return end == Text.PERMANENT;
+    }
+
+    public String remainingText(long now) {
+        return Text.formatDuration(permanent() ? Text.PERMANENT : end - now);
     }
 
     public boolean removed() {

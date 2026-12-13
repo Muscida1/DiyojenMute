@@ -1,8 +1,10 @@
 package tr.com.diyojennw.mute.command;
 
 import tr.com.diyojennw.mute.DiyojenMute;
+import tr.com.diyojennw.mute.config.Messages;
 import tr.com.diyojennw.mute.config.Settings;
 import tr.com.diyojennw.mute.util.Text;
+
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -21,8 +23,12 @@ public abstract class BaseCommand implements CommandExecutor, TabCompleter {
 
     protected final DiyojenMute plugin;
 
-    public BaseCommand(DiyojenMute plugin) {
+    BaseCommand(DiyojenMute plugin) {
         this.plugin = plugin;
+    }
+
+    static boolean canUse(CommandSender sender, String permission) {
+        return permission == null || sender.hasPermission(permission);
     }
 
     /** Bu komut adı için gereken izin. */
@@ -38,7 +44,7 @@ public abstract class BaseCommand implements CommandExecutor, TabCompleter {
     public final boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         Settings s = plugin.settings();
         if (!sender.hasPermission(permission(command.getName()))) {
-            Settings.send(sender, s.msg("yetki-yok"));
+            Messages.send(sender, s.msg("yetki-yok"));
             return true;
         }
         execute(sender, command.getName(), args, s);
@@ -59,23 +65,21 @@ public abstract class BaseCommand implements CommandExecutor, TabCompleter {
         return false;
     }
 
-    // ===================== Ortak yardımcılar =====================
-
     @FunctionalInterface
-    public interface DatabaseJob { void run() throws Exception; }
+    interface DatabaseJob { void run() throws Exception; }
 
     /** İşi veritabanı iş parçacığında çalıştırır; hata olursa yetkiliye bildirir (ayrıntı konsola yazılır). */
     protected void async(CommandSender sender, Settings s, DatabaseJob job) {
         plugin.service().run(() -> { job.run(); return null; })
-                .exceptionally(e -> { Settings.send(sender, s.msg("veritabani-hatasi")); return null; });
+                .exceptionally(e -> { Messages.send(sender, s.msg("veritabani-hatasi")); return null; });
     }
 
     /** args[from..] → "kelime kelime" */
-    public static String join(String[] args, int from) {
+    static String join(String[] args, int from) {
         return args.length > from ? String.join(" ", Arrays.copyOfRange(args, from, args.length)) : "";
     }
 
-    public static List<String> playerNames() {
+    static List<String> playerNames() {
         return Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
     }
 }
